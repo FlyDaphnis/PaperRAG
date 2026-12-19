@@ -1,516 +1,161 @@
-# PaperRAG · SC-RAG
+# PaperRAG · 可溯源的论文问答与跨文献分析
 
-PaperRAG is a single-user research assistant for PDF libraries. It supports
-page-grounded answers, literal full-text counts, bounded tool exploration and
-multi-paper reviews. The original 50-paper stochastic-computing corpus is a
-separate demo and evaluation fixture.
+PaperRAG 是面向个人论文库的 **Agentic RAG** 系统。上传文本型 PDF 后，可以按页核对实验细节、统计术语在全库的分布，也可以让模型多轮查阅不同论文，比较各自的方法和结论。
 
-PaperRAG builds on [SC-RAG-Agent](https://github.com/sylviaedward/SC-RAG-Agent/tree/d2937c44329535708354353e1dda8e17ba070980). See [WeKnora attribution](licenses/WeKnora-MIT.txt) for the adapted components.
+**留出题评测**　61 篇论文，60 道题，每题 3 轮。核心事实正确率 **87.8%**，同时满足事实与引用要求的严格通过率 **84.4%**。[查看分题型结果与局限](#评测效果)
 
-**[中文源码阅读指南](docs/architecture.md)** · [架构图](docs/architecture.svg) · [Managed deployment](docs/backend-operations.md) · [MCP for Codex](docs/mcp-server.md)
+[编排流程](#agentic-rag-编排流程) · [技术架构](#技术架构) · [评测效果](#评测效果) · [快速部署](#快速部署) · [源码导读](docs/architecture.md)
 
-![PaperRAG managed architecture](docs/architecture.svg)
+## 同一个关键词，三种查法
 
-## Backend module map
+研究者问“哪些论文提到了 OpenPCDet”和“哪些论文使用了 OpenPCDet 分发的预训练权重”，需要的证据不同。参考文献中的工具名足以证明前者，后者还需要检查实验设置和模型来源。
 
-| Layer | Main entry points | Responsibilities |
+| 你可以这样问 | 执行路径 | 如何核对答案 |
 | --- | --- | --- |
-| [API](src/sc_rag/api/) | [App and readiness](src/sc_rag/api/__init__.py), [chat](src/sc_rag/api/chat.py), [sessions and SSE](src/sc_rag/api/sessions.py), [documents](src/sc_rag/api/documents.py), [prompts](src/sc_rag/api/prompts.py), [full text](src/sc_rag/api/corpus.py) | Validate HTTP input, select the request path and return responses |
-| [Services](src/sc_rag/services/) | [Runtime assembly](src/sc_rag/services/runtime.py), [visibility](src/sc_rag/services/visibility.py), [documents](src/sc_rag/services/documents.py), [sessions](src/sc_rag/services/sessions.py) | Build an answer service for the pinned snapshot, handle uploads, publish indexes and present history |
-| [Repositories](src/sc_rag/repositories/) | [Database](src/sc_rag/repositories/database.py), [schema](src/sc_rag/repositories/schema.py), [runs](src/sc_rag/repositories/runs.py), [jobs](src/sc_rag/repositories/jobs.py), [events](src/sc_rag/repositories/events.py) | Own SQLite queries, transaction boundaries and lease checks |
-| [Workers](src/sc_rag/workers/) | [CLI](src/sc_rag/workers/cli.py), [dispatcher](src/sc_rag/workers/dispatch.py), [executor](src/sc_rag/workers/execution.py), [retry policy](src/sc_rag/workers/retry.py) | Deliver durable jobs to RQ, renew leases, execute work and recover interrupted tasks |
+| “MetaLiDAR 在实验中用 OpenPCDet 做了什么？” | 常规问答 | 按论文和页码回看支撑结论的原文片段 |
+| “有多少篇论文提到了 OpenPCDet？一共出现几次？” | 全文统计 | 分别查看命中篇数、出现次数、各篇页码和扫描完整性 |
+| “对比不同论文如何使用 OpenPCDet，哪些明确交代了预训练权重的来源？” | 深度检索 | 逐篇核对方法与实验正文，区分使用框架、获取权重和仅列书目 |
 
-A managed question enters through `POST /sessions/{session_id}/runs`. One SQLite
-transaction records the question, history, prompt version, index version and
-pending job. The dispatcher sends the job ID to RQ. The answer worker appends
-progress events and commits the assistant message, terminal event, run and job
-status together. SSE readers resume from SQLite using the last event ID.
+**为什么要单独做全文统计？** 在[留出题 T08](data/eval/lidar-holdout60/key.md?plain=1#L78) 中，任务是找全 `Velodyne` 的出现位置。WeKnora 快速问答首轮在召回的 9 篇中统计到 34 次。PaperRAG 扫描 61 篇论文，确认 **28 篇、131 次**。Top-K 排名能决定先读哪篇，但无法证明剩下的论文里没有这个词。
 
-The public process entry points remain `sc_rag.api:app` and
-`python -m sc_rag.workers`. Existing RQ jobs still resolve
-`sc_rag.tasks.run_job`. See [managed backend operations](docs/backend-operations.md).
+## Agentic RAG 编排流程
 
-## From PDF to retrieved evidence
+[问答入口](src/sc_rag/answering.py) 先解析用户指定的论文、页码、章节或表格。明确的阅读范围优先处理。对未限定范围的问题，[路由器](src/sc_rag/agent/routing.py) 先用规则识别字面统计。自动模式下，只有带全库意图且规则无法判定的请求才交给模型分类，分类失败则回退到常规问答。用户也可以手动选择深度检索。
 
-| Task | Start here | Related modules |
-| --- | --- | --- |
-| Read PDF pages | [Managed PDF parsers](src/sc_rag/ingestion/parsers.py) or the [manifest CLI](src/sc_rag/ingestion/manifest.py) | [Page offsets and checksums](src/sc_rag/ingestion/pages.py) |
-| Build parent and child chunks | [Parent and child construction](src/sc_rag/ingestion/parent_child.py) | [Structural boundaries](src/sc_rag/ingestion/structure.py), [tables](src/sc_rag/ingestion/table_regions.py), [bibliography](src/sc_rag/ingestion/bibliography.py), [validation](src/sc_rag/ingestion/validation.py) |
-| Publish a managed snapshot | [Version publication](src/sc_rag/ingestion/publication.py) | [Vector reuse and collection construction](src/sc_rag/ingestion/indexing.py) |
-| Retrieve candidates | [HybridRetriever.search](src/sc_rag/retrieval/hybrid.py) | [BM25](src/sc_rag/retrieval/bm25.py), [embeddings](src/sc_rag/retrieval/embeddings.py), [local vector search](src/sc_rag/retrieval/dense.py), [Qdrant](src/sc_rag/retrieval/qdrant_store.py) |
-| Rank and assemble evidence | [RRF](src/sc_rag/retrieval/fusion.py) → [deduplication](src/sc_rag/retrieval/diversity.py) → [optional reranking](src/sc_rag/retrieval/rerank.py) → [MMR and paper limits](src/sc_rag/retrieval/diversity.py) | [Parent merging and near-duplicate filtering](src/sc_rag/retrieval/context.py), [context budget](src/sc_rag/qa/evidence.py) |
+### 1. 常规问答，先找相关段落，再核对引用
 
-Use `sc_rag.ingestion` and `sc_rag.retrieval` for new imports. Existing scripts
-and the `sc_rag.ingest`, `sc_rag.search`, `sc_rag.dense` and `sc_rag.hybrid`
-command-line entry points still work. Index formats and IDs are unchanged.
+- **召回与排序**　[混合检索器](src/sc_rag/retrieval/hybrid.py) 并行运行本地 BM25 和 Qdrant 向量检索。RRF 按两路排名融合候选，去重后可调用 Rerank 重排，再用 MMR 减少内容重复，限制单篇论文占用的名额。
+- **恢复上下文**　从命中的子块回捞父块，合并相邻内容、过滤近重复段落。[证据选择](src/sc_rag/qa/evidence.py) 默认保留最多 10 块、合计 14,000 字符。模型按本次请求的片段编号引用证据。
+- **补证与校验**　符合条件时，[补检模块](src/sc_rag/agent/grounding.py) 按论文和缺失字段定向回查。首轮草稿仍有缺项时，最多补证重答一次。输出格式或引用不合法时，另有一次[结构化修复](src/sc_rag/qa/generation.py)机会。系统用 [Pydantic](src/sc_rag/qa/validation.py) 校验输出结构，再将引用绑定到论文、PDF 页码和原文。证据不足时说明缺口或拒答。
 
-## Where to follow a question
+### 2. 全文统计，由程序核算覆盖范围
 
-Start at [GroundedAnswerService.answer](src/sc_rag/answering.py). It routes corpus
-exploration and exhaustive searches to the [tool agent](src/sc_rag/tool_agent.py).
-For a grounded answer, each request gets its own [AnswerRun](src/sc_rag/qa/context.py)
-with the source scope, prompt settings, callbacks and trace.
+[统计模块](src/sc_rag/agent/fulltext.py) 逐页匹配可见论文中的字面词，忽略大小写，处理页内断行连字符，计入网址和参考文献。程序分页收集命中，核对提取状态、分页进度和数量。遇到缺页、超时或分页未完成时，会标明结果不完整。图片中的文字和跨页断开的词可能漏检。
 
-| Stage | Responsibilities | Output |
-| --- | --- | --- |
-| [Retrieve](src/sc_rag/qa/retrieval.py) | Read a requested region or search the index, supplement missing papers and check coverage | `EvidencePlan` |
-| [Generate](src/sc_rag/qa/generation.py) | Build the prompt, decode the draft, handle evidence recovery and repair invalid output | `GeneratedAnswer` with the exact span map used for that draft |
-| [Finalize](src/sc_rag/qa/finalize.py) | Check support, resolve citations, merge duplicate claims and render the response | `AnswerResponse` |
+### 3. 深度检索，由模型选工具，程序控制执行
 
-Any stage can return an abstention. The [evidence loop](src/sc_rag/agent/grounding.py)
-owns the recovery policy. Retrieval calls it before generation, and generation can
-request a second pass when the draft exposes missing evidence.
+模型通过 Function Calling 提出工具名和参数。[执行器](src/sc_rag/agent/executor.py) 校验请求、拦截重复调用，将结果交回模型决定下一步。例如，检索到一篇论文只在书目中提及工具时，模型可以继续查找正文里的引用编号，再读取对应的实验段落。
 
-### Agent decisions and tool execution
+| 工具 | 这一步要解决的问题 |
+| --- | --- |
+| `search_papers` | 哪些论文最值得先读？按相关性返回候选和预览。 |
+| `search_fulltext` | OpenPCDet 在哪些页出现？定位具体位置，也能限定论文范围。 |
+| `read_passages` | 相邻原文说的是框架、权重还是文献条目？按 PDF 页码和偏移读取上下文。 |
 
-[Routing](src/sc_rag/agent/routing.py) distinguishes ordinary questions, literal
-counts and open-ended exploration. [tool_agent.py](src/sc_rag/tool_agent.py)
-remains the public tool entry point. Both tool routes share per-request
-[limits and event callbacks](src/sc_rag/agent/state.py).
+[探索循环](src/sc_rag/agent/exploration.py) 将已读片段送回问答模块生成带引用的结论。探索阶段最多 **6 轮、12 次工具调用、120 秒**，每轮开始检查 60,000 字符的对话预算，连续两轮没有新增证据也会停止。跨篇比较可能只覆盖部分论文，需要完整计数时应走全文统计。
 
-- **Literal matches** — [fulltext.py](src/sc_rag/agent/fulltext.py) follows offsets,
-  checks scan coverage and pagination separately, then verifies the reported totals.
-- **Deep search** — [exploration.py](src/sc_rag/agent/exploration.py) asks for
-  tool calls and decides when to stop. [executor.py](src/sc_rag/agent/executor.py)
-  checks the tool name, rejects repeated calls and retains attributable excerpts.
-  Synthesis uses the grounded answer stages with only the collected passages.
-- **Evidence recovery** — `EvidenceLoop.prepare()` uses
-  [assessment.py](src/sc_rag/agent/assessment.py) to identify gaps before generation.
-  [references.py](src/sc_rag/agent/references.py) matches in-text citations with
-  bibliography entries within each paper. `EvidenceLoop.retry()` uses gaps reported
-  in a draft. Both passes use [recovery.py](src/sc_rag/agent/recovery.py) to find
-  passages and preserve supported evidence within the context budget.
+网页和 [MCP Server](src/sc_rag/mcp_server.py) 复用[同一套只读工具](src/sc_rag/tools/corpus.py)。可通过 [stdio 接入 Codex](docs/mcp-server.md)，由客户端模型决定调用顺序。
 
-The [tool implementations](src/sc_rag/tools/corpus.py) are shared with the
-[local MCP server](src/sc_rag/mcp_server.py). HTTP and MCP reads use the same
-[snapshot checks](src/sc_rag/tools/access.py). The internal agent calls Python
-directly. Full-text reports are assembled in [tools/report.py](src/sc_rag/tools/report.py).
+## 技术架构
 
-## Design decisions
+单机部署，FastAPI 提供业务接口，Redis + RQ 将入库和问答分配给独立 Worker。SQLite 保存业务状态，Qdrant 保存向量。下图按行展示网页请求、问答、文档处理和 MCP 访问路径。
 
-- **Grounding contract:** the model can cite only application-issued span IDs; excerpts and PDF pages are resolved from trusted retrieval metadata.
-- **Deterministic multi-step retrieval:** missing aliases trigger targeted retrieval and comparison questions with insufficient candidates receive one query rewrite; the rule-driven policy keeps grounding predictable and records each step in `agent_trace`.
-- **Cross-Encoder rerank:** the hybrid candidate set is reranked after bi-encoder retrieval; `rrf_score` breaks score ties, and `--no-reranker` disables this stage for ablation.
-- **Fail-closed behavior:** malformed output, unknown spans, insufficient evidence, and incomplete comparisons produce an abstention.
-- **Two-pass review:** each paper is reduced to typed facts before a synthesis pass combines only validated facts.
-- **Reproducible evaluation:** the 58-question benchmark (50 answerable and 8 unanswerable) records retrieval metrics, citation-contract checks, latency, repair counts, and failure attribution as JSON.
+![PaperRAG 的问答、入库与 MCP 调用路径](docs/architecture.svg)
 
-## Run modes
+| 模块 | 关键实现 |
+| --- | --- |
+| [PDF 解析与分块](src/sc_rag/ingestion/parent_child.py) | 默认用 PyMuPDF 提取文本并保留 PDF 页码映射。按章节和段落切分，单独标记参考文献，识别表格范围。默认父块 4,096 字符、子块 384 字符，仅对子块建立向量索引。 |
+| [文档与索引版本](src/sc_rag/ingestion/publication.py) | 支持上传查重、删除和重建。每次发布将文本、BM25 数据和 Qdrant 集合绑定到同一版本，校验通过再切换。新版本构建失败时旧版本仍可查询。 |
+| [会话与恢复](src/sc_rag/durable_events.py) | SQLite 为每次运行按序保存阶段事件、草稿和最终结果，Redis 通知订阅者。SSE 断线后按 `Last-Event-ID` 补发，已中断的模型调用需重新发起。 |
+| [交互与观测](ui/managed.py) | Streamlit 展示历史会话、引用证据和执行轨迹，支持[编辑提示词](docs/prompt-settings.md)。可选接入 [Langfuse](src/sc_rag/observability.py) 追踪检索、重排、模型耗时与用量。 |
 
-For a persistent library with uploads, background jobs and resumable sessions,
-start with the [managed setup](docs/backend-operations.md). The following
-options cover the original artifact-based demo.
+## 评测效果
 
-| Mode | Use case | Requirements |
-| --- | --- | --- |
-| **Cloud development** | Build the corpus, run evaluations, inspect traces, and develop in Codespaces | Python, Poppler, corpus archives, and model credentials |
-| **Local lightweight run** | Run the API and Streamlit directly on a workstation | Python 3.11+, Poppler, generated artifacts, and model credentials |
-| **Containerized demo** | Run the API and UI together with Docker Compose | Docker Compose, generated artifacts, and one LLM variable group in `.env` |
+在同一批 **61 篇激光雷达论文、1,354 页 PDF** 上，使用 60 道未参与本轮调优的留出题，每题独立开启新会话作答 3 轮。两组均使用 `deepseek-flash`，关闭联网检索。每组共 180 次首答，调用失败计入分母。
 
-Cloud development and containerized deployment use the same source code but
-have separate dependency and artifact preparation steps.
+| 系统 | 核心事实正确率 | 严格通过率 | 三轮均严格通过 |
+| --- | ---: | ---: | ---: |
+| WeKnora 原生快速问答 | 108/180（60.0%） | 82/180（45.6%） | 22/60 题 |
+| **PaperRAG 自动模式** | **158/180（87.8%）** | **152/180（84.4%）** | **50/60 题** |
 
-## Quick start: local development
+**核心事实正确**要求必要事实、单位、条件和归属正确。**严格通过**还要求给齐可核对的论文及 PDF 页码。限定摘要且确实无依据的 6 道题，正确拒答可免页码。
 
-Python 3.11+ and Poppler are required. In a new environment:
+| 题型 | PaperRAG 严格通过 | WeKnora 快速问答严格通过 |
+| --- | ---: | ---: |
+| 全文统计 | 36/36 | 0/36 |
+| 单篇事实 | 24/36 | 25/36 |
+| 跨论文比较 | 26/36 | 9/36 |
+| 来源核对 | 30/36 | 23/36 |
+| 纠错与拒答 | 36/36 | 25/36 |
+
+PaperRAG 多通过 70 次，严格通过率高 **38.9 个百分点**（按原始计数计算），其中 36 次来自全文统计。去掉统计题后，两组分别为 **116/144（80.6%）** 和 **82/144（56.9%）**。单篇事实题上，PaperRAG 少通过 1 次。例如 [F04](data/eval/lidar-holdout60/questions.md) 要求根据摘要线索反查论文，系统误以为用户必须先提供论文名，三轮均在检索前要求澄清。
+
+**结果边界**　这是指定题集、配置和当时版本的端到端对照。三轮复用了同一批考点。评审匿名化后由同一模型在独立上下文中打分，结合规则核验和争议复核。结果不能单独归因于某个模块，也不能外推到其他语料或 WeKnora 的其他模式。
+
+[评测协议](data/eval/lidar-holdout60/protocol.md) · [论文清单与校验值](data/eval/lidar-holdout60/manifest.json) · [60 道题](data/eval/lidar-holdout60/questions.md) · [参考答案与证据页](data/eval/lidar-holdout60/key.md) · [实验脚本](scripts/holdout60/)
+
+仓库提供题目、评分依据和实验代码。原始 PDF、模型答卷及私有运行数据未随仓库发布，完整复跑需自备对应语料和模型服务。
+
+## 快速部署
+
+推荐用 **Docker Compose 2.24.4 或更高版本** 启动单机受管模式。Redis、Qdrant、API、网页、任务调度器和两个 Worker 随配置一起启动，SQLite 无需单独安装。
+
+### 1. 获取代码
 
 ```bash
-make system-deps
-make setup
-make test
+git clone https://github.com/FlyDaphnis/PaperRAG.git
+cd PaperRAG
+cp .env.example .env
 ```
 
-To build the local corpus index, place the supplied `SC_Liter*.zip` archives
-under `imports/`:
+### 2. 配置模型
 
-```bash
-mkdir -p imports
-make import-corpus ARCHIVES="imports/SC_Liter*.zip"
-make manifest
-make ingest
-make dense-index
-```
-
-If the archives contain additional papers, select the canonical 50-paper
-manifest during preparation:
-
-```bash
-make prepare-corpus ARCHIVES="imports/SC_Liter*.zip"
-make manifest
-make ingest
-```
-
-Configure one complete OpenAI-compatible LLM variable group:
-
-```text
-DEEPSEEK_BASE_URL + DEEPSEEK_API_KEY + DEEPSEEK_MODEL_ID
-```
-
-`OPENAI_*` and `SC_RAG_LLM_*` groups are also supported. Credentials are read
-from the environment and are not committed.
-
-Run the API and UI in separate terminals:
-
-```bash
-make api PORT=8000
-make setup-ui
-make ui
-```
-
-Open the forwarded Streamlit port `8501`. A command-line request can be sent
-with:
-
-```bash
-make answer QUERY="单极格式下什么逻辑门实现乘法？" ANSWER_MODE=fundamentals
-```
-
-The Streamlit workspace displays the answer, claim-level citations with paper
-alias, PDF page, and excerpt, and an expandable agent trace.
-
-See [the managed workspace](ui/managed.py) and [answer rendering](ui/presentation.py).
-
-### Containerized demo
-
-The Compose deployment now uses Qdrant for dense retrieval and retains local
-BM25 plus application-side RRF. Qdrant stores vectors and metadata in the named
-`qdrant_storage` volume. Canonical text still comes from `artifacts/chunks.jsonl`.
-The current migration supports the public corpus, including parent/child
-chunking; private workspaces and authentication are subsequent phases.
-
-Prepare chunks using the corpus import/ingest steps above, configure an LLM in
-`.env`, then bootstrap in this order:
-
-```bash
-docker compose up -d qdrant
-docker compose build api
-docker compose run --rm --no-deps api python scripts/build_qdrant_index.py
-docker compose up -d api ui
-curl --fail http://127.0.0.1:8000/ready
-```
-
-`/ready` reports `hybrid_rrf_qdrant`. It returns 503 if Qdrant is unreachable,
-the collection is missing/incomplete, or the corpus/model does not match.
-The bootstrap command may be retried after Qdrant starts; repeating the same
-corpus import upserts the same UUIDs. Changed text, IDs or embedding models
-require a new `SC_RAG_QDRANT_COLLECTION` and reindexing; old collections are
-never automatically deleted. Do not change a live collection externally.
-The service checks Qdrant on readiness and search; `/health` only checks the
-local corpus. `/search` and `/literature-review` retain their BM25 paths.
-
-For host-side Python development, expose Qdrant on localhost explicitly:
-
-```bash
-docker compose -f docker-compose.yml -f docker-compose.qdrant-local.yml up -d qdrant
-make setup-qdrant
-export SC_RAG_QDRANT_URL=http://127.0.0.1:6333
-make qdrant-index
-make api
-```
-
-Host commands read exported environment variables, not `.env` automatically.
-Local embeddings also require `make setup-hybrid`; API embeddings use
-`EMBED_BASE_URL`, `EMBED_API_KEY`, `EMBED_MODEL_NAME` and `--provider api`.
-The `--model` flag selects the local model; API mode uses `EMBED_MODEL_NAME`.
-An optional remote Qdrant API key is read from `SC_RAG_QDRANT_API_KEY`.
-The standard Compose Qdrant service is internal-only with no public host port.
-`docker compose down` preserves the index volume; `down -v` deletes it.
-
-Compare NumPy and Qdrant on the same benchmark (requires both indexes):
-
-```bash
-.venv/bin/python scripts/evaluate_phase1.py --stages hybrid qdrant_hybrid \
-  --qdrant-url http://127.0.0.1:6333 --qdrant-collection sc_rag_public_chunks
-```
-
-Both stages use the same candidate and diversity settings. Qdrant's approximate
-search can differ from the NumPy exhaustive baseline, especially for ties at
-the Top-K boundary; returned ties are sorted by `chunk_id`. No quality metrics
-are claimed until the real corpus evaluation has run.
-
-Run the unittest suite with `make test` or the full pytest suite with `make test-all` after installing the development extras below. Real-server tests use synthetic embeddings
-and a temporary collection and need no LLM credentials:
-
-```bash
-SC_RAG_TEST_QDRANT_URL=http://127.0.0.1:6333 .venv/bin/python -m unittest discover \
-  -s tests -p test_qdrant_integration.py -v
-```
-
-### Legacy NumPy mode
-
-For the host-only NumPy backend, install the local development dependencies,
-prepare `artifacts/`, and export one complete LLM variable group.
-
-The artifact directory should contain:
-
-```text
-artifacts/chunks.jsonl
-artifacts/dense/embeddings.npy
-artifacts/dense/metadata.json
-```
-
-Then run:
-
-```bash
-# Export OPENAI_*, DEEPSEEK_*, or SC_RAG_LLM_* before starting.
-SC_RAG_QDRANT_URL= make api
-# In another terminal:
-make ui
-curl http://127.0.0.1:8000/health
-curl http://127.0.0.1:8000/ready
-```
-
-Open `http://127.0.0.1:8501` for the UI and
-`http://127.0.0.1:8000/docs` for the API schema.
-
-For the Qdrant Compose deployment, useful operations are:
-
-```bash
-docker compose ps
-docker compose logs -f --tail=100
-docker compose down
-```
-
-If the host ports are occupied, choose different host ports:
-
-```bash
-SC_RAG_API_PORT=8001 SC_RAG_UI_PORT=8502 docker compose up --build -d
-```
-
-Without `SC_RAG_QDRANT_URL`, the host API uses `hybrid_rrf` when dense artifacts
-are present. When they are unavailable, `/ready` reports `bm25_fallback`.
-
-## Live decision trace
-
-The managed UI creates a run with `POST /sessions/{session_id}/runs`, then
-subscribes to `GET /runs/{run_id}/events`. A `step` describes a real operation.
-A `delta` contains draft text. Use `result` as the final answer and handle
-`error` as a terminal failure. The client resumes with `Last-Event-ID` and
-ignores previously seen sequence numbers. SQLite retains the event history.
-
-The compatibility endpoints `POST /answer` and `POST /answer/stream` use the
-worker when managed mode is enabled. The managed stream returns `X-Run-ID`
-for recovery. In standalone mode they run in-process without durable replay.
-
-## Optional API reranking
-
-The `/answer` service can use Alibaba `qwen3-rerank` after RRF fusion and before
-paper/parent diversity and parent-context expansion. It scores child title/text,
-not full parents, and does not require rebuilding embeddings or Qdrant indexes.
+在项目根目录编辑 `.env`。使用兼容 OpenAI Chat Completions 的服务，替换以下占位值。深度检索需要模型支持 Function Calling。基础地址不包含末尾的 `/chat/completions`。
 
 ```dotenv
-SC_RAG_RERANK_PROVIDER=dashscope
-SC_RAG_RERANK_K=30
-SC_RAG_RERANK_TIMEOUT=30
-RERANK_MODEL_NAME=qwen3-rerank
+OPENAI_BASE_URL=https://your-provider.example/v1
+OPENAI_API_KEY=your-api-key
+OPENAI_MODEL_ID=your-chat-model
 ```
 
-By default, the adapter derives the native DashScope rerank endpoint from
-`EMBED_BASE_URL` and reuses `EMBED_API_KEY`. Optional `RERANK_BASE_URL` and
-`RERANK_API_KEY` override these; changing origin requires an explicit rerank key.
-Only HTTPS Alibaba Cloud endpoints are accepted. Keep keys in ignored `.env`.
-Host Python processes require environment loading; restart the API after changes.
-Compose passes the same configuration to its API container.
+默认使用本地 `intfloat/multilingual-e5-small` 向量模型，首次加载需要联网下载。重排和 Langfuse 默认关闭。若改用云端向量服务或开启重排，在[配置模板](.env.example)中找到对应变量并修改 `.env`。
 
-Set `SC_RAG_RERANK_PROVIDER=none` to disable (repository default). A configured
-reranker fails explicitly on API or response errors; it never silently falls
-back to unreranked results. The adapter validates candidate indexes and finite
-scores, and maps API-ranked results back to original input order before sorting.
-There are no automatic retries for rerank requests. Readiness exposes `reranker`
-and checks Qdrant, but does not make a billable model probe.
+| 可选功能 | 配置 |
+| --- | --- |
+| 云端向量化 | 设置 `SC_RAG_EMBEDDING_PROVIDER=api`，填写 `EMBED_BASE_URL`、`EMBED_API_KEY`、`EMBED_MODEL_NAME`。 |
+| 阿里云重排 | 设置 `SC_RAG_RERANK_PROVIDER=dashscope`，填写 `RERANK_BASE_URL` 和 `RERANK_API_KEY`，默认模型为 `qwen3-rerank`。 |
+| Langfuse | 设置 `SC_RAG_LANGFUSE_ENABLED=true`，填写项目地址和公私钥。记录提示词及证据正文需另开 `SC_RAG_LANGFUSE_CAPTURE_CONTENT`。 |
 
-The default retrieves up to 40 children per source, reranks the first 30 fused
-candidates, then applies diversity and parent expansion. This pre-rerank cutoff
-can reduce paper coverage compared with the untruncated RRF baseline. Explicit
-paper supplementation still uses its existing BM25 fallback path. `/search` and
-the literature-review tab retain their original BM25 path; this setting applies
-to the grounded `/answer` endpoint. Existing CLI/evaluation builders remain
-explicitly configured, not implicitly changed by this API setting.
+请勿提交 `.env`。本项目面向本机单用户，使用云端模型或开启完整追踪时，问题及论文片段可能发送至对应服务。
 
-The deployed pilot comparison is recorded in
-`artifacts/selected-20261104/pilot20-rerank-comparison.json`: on 18 answerable draft
-questions, HitAny@10 stayed 1.0, HitAll@10 stayed 0.9444, MRR changed from 0.963
-to 1.0. Mean retrieval latency was approximately 237 ms without and 507 ms with
-reranking in this single run. These are paper-level development-pilot results,
-not held-out evidence-level or answer-correctness guarantees.
+### 3. 启动并验证
 
-## Evaluation
-
-### Parent/child chunks
-
-New `make ingest` runs produce `artifacts/chunks.jsonl` (children) and
-`artifacts/parents.jsonl` (parents). Defaults: parents up to 4096 characters
-with shared `--chunk-overlap` (default 50); children up to 384 with overlap
-computed as `child_chars // 5` (76 by default).
-Sizes count characters in normalized extracted text, not tokens. Parents are
-split over the document, not constrained to PDF pages; page-offset maps retain
-exact citation pages. The v3 splitter preserves and labels bibliography entries.
-See [structure-aware chunking](docs/chunking.md) for the boundary rules and offline audit.
-Long paragraphs are bounded even when they contain no sentence delimiters.
-
-BM25, dense retrieval and optional reranking use child text. After retrieval,
-the application resolves parent context from the sidecar, deduplicates parents
-and applies its existing context budget. Truncated context is anchored at the
-highest-ranked matching child. The hybrid paper quota and final hit limit count
-distinct parents, so sibling children do not displace other parent contexts.
-Other matched children of the same parent are
-recorded for provenance but may lie outside the final budgeted window.
-Every returned span excerpt is taken from that parent, with the original page.
-Citation `chunk_id` identifies the parent; `matched_child_ids` records retrieval
-matches. Flat legacy citations keep their original chunk IDs and an empty list.
-`agent_trace` includes `expand_parent_context` when expansion occurs.
-The former 1400-character per-context cap is removed; grounded answers retain
-their total 14000-character budget and 10-context limit. Literature reviews
-retain their separate total budget. Evidence spans remain page-local.
-Parent sizes support 512–8192 in steps of 64; child sizes support 64–2048 in
-steps of 32 (not larger than the parent). See `docs/chunking.md` for details.
-
-Example migration (requires local source PDFs):
+单独使用 [docker-compose.managed.yml](docker-compose.managed.yml)，它会为容器开启受管模式并设置内部服务地址。
 
 ```bash
-.venv/bin/python -m sc_rag.ingestion.manifest --output artifacts/parent-child/chunks.jsonl
-export SC_RAG_INDEX=artifacts/parent-child/chunks.jsonl
-export SC_RAG_QDRANT_COLLECTION=sc_rag_parent_child_v2
-.venv/bin/python scripts/build_qdrant_index.py --chunks "$SC_RAG_INDEX"
-make api
+docker compose -f docker-compose.managed.yml config --quiet
+docker compose -f docker-compose.managed.yml up -d --build
+docker compose -f docker-compose.managed.yml ps
 ```
 
-The parent sidecar must be named `parents.jsonl` next to the selected child file.
-Both files are required when deploying hierarchical indexes. Compose currently
-mounts and selects `artifacts/chunks.jsonl`, so use `make ingest` with its default
-output for Compose and set a fresh collection name in `.env`. Restart API after
-switching artifacts; do not regenerate files in a live serving directory.
-Missing parents, changed text, invalid offsets or mismatched paper/page metadata
-fail validation. Keep old artifacts/collections until migration is verified.
-Use `python -m sc_rag.ingestion.manifest --chunking legacy` for the old flat layout; the
-loader ignores an unused parent sidecar for flat chunks.
-
-For a controlled comparison, retain separate flat and parent/child artifact
-directories and collections, then run `scripts/evaluate_phase1.py` for each
-using the same benchmark, candidate counts and model. Existing answer-evaluation
-scripts read `artifacts/chunks.jsonl`; use separately prepared working copies
-with each layout at that location and its corresponding Qdrant collection
-to assess citation and answer quality.
-No real-corpus improvement is claimed from fixture tests alone.
-
-The benchmark contains 50 answerable and 8 unanswerable questions. Run the
-complete answer evaluation with:
+1. 打开 [Streamlit 工作台](http://127.0.0.1:8501)，展开侧栏的「文档管理」，选择 `pymupdf`，上传一篇可复制文字的 PDF。
+2. 点击「刷新文档状态」，等到 `ready`。可通过 [问答就绪检查](http://127.0.0.1:8000/ready) 查看检索器与模型配置，或打开 [API 文档](http://127.0.0.1:8000/docs)。
+3. 用论文中的术语试问“有多少篇论文提到了 X？”和“论文 Y 如何使用 X？” 核对前者的统计范围和后者引用的原文。
 
 ```bash
-make evaluate-phase4
+# 排查启动或入库问题
+docker compose -f docker-compose.managed.yml logs --tail=80 api ingest-worker answer-worker
+
+# 停止服务并保留数据
+docker compose -f docker-compose.managed.yml stop
 ```
 
-For the reranker ablation, run:
+本地文件与 SQLite 数据保存在 `artifacts/managed/`，Redis 和 Qdrant 使用 Docker 卷。迁移时需要同时备份文件、数据库和对应的向量集合。详见[本机运行、迁移与回滚](docs/backend-operations.md)。
+
+<a id="development-checks"></a>
+
+## 开发与测试
+
+使用 Python 3.11+，在项目根目录执行以下命令。
 
 ```bash
-python scripts/run_reranker_ablation.py
-```
-
-The script compares `no_reranker` and `reranker` on the same 58 questions and
-writes `reports/reranker_ablation.json`. It reports Top-5 recall, answerable
-accuracy, abstain correctness, and retrieval/end-to-end p50 and p95 latency.
-The clean-checkout status and the prerequisites for producing these metrics
-are documented in [reports/evaluation_status.md](reports/evaluation_status.md).
-
-To inspect the ten human-reviewed attribution cases:
-
-```bash
-python scripts/generate_phase4_human_review.py
-```
-
-Generated indexes, traces, raw PDFs, and source benchmark documents are
-excluded from Git. The tracked [evaluation status report](reports/evaluation_status.md)
-records the checks that can run in a clean checkout and the inputs required for
-the full model evaluation.
-
-## Repository map
-
-```text
-src/sc_rag/
-  api/                 FastAPI routes and readiness
-  services/            document lifecycle, sessions, runtime assembly
-  repositories/        SQLite schema and transactional operations
-    migrations/        Alembic migrations packaged with the database layer
-  workers/             RQ dispatch, job execution and retries
-  ingestion/           PDF parsing, parent/child chunks and publication
-  retrieval/           BM25, dense search, fusion, ranking and context merging
-  qa/                  evidence, prompts, generation and citation validation
-  agent/               routing, tool exploration and evidence recovery
-  tools/               read-only paper tools, shared access and reports
-  answering.py         GroundedAnswerService and answer CLI
-  tool_agent.py        tool entry point and exploration limits
-  mcp_server.py        read-only MCP server over stdio
-  literature_review.py two-pass paper extraction and synthesis
-  _compat/             lazy adapters for old sc_rag.* imports and commands
-ui/                    Streamlit workspace, sessions and presentation
-scripts/               operations and evaluation scripts
-tests/                 unit, contract and integration tests
-```
-
-Use the owning packages for new imports. Keep `sc_rag.tasks.run_job` stable
-for existing RQ jobs and `sc_rag.persistence` for migration and script imports.
-
-### Development checks
-
-```bash
-.venv/bin/python -m pip install -e '.[dev,qdrant,mcp,docreader,ui,observability]'
-make format-check
+python3 -m venv .venv
+.venv/bin/python -m pip install -e '.[dev,ui,qdrant,mcp,docreader,observability]'
 make test-all
 ```
 
-`make format` applies Black to the application and UI, excluding generated
-protobuf code and frozen migrations. Integration tests use `SC_RAG_TEST_REDIS_URL` and
-`SC_RAG_TEST_QDRANT_URL`. Point them only at disposable test services.
+真实服务集成测试需要独立的 `SC_RAG_TEST_REDIS_URL` 和 `SC_RAG_TEST_QDRANT_URL`。未配置时相应测试会跳过。请使用可清空的测试实例。
 
-## API contract
+**延伸阅读**　[源码与架构图](docs/architecture.md) · [证据补检](docs/feedback.md) · [提示词管理](docs/prompt-settings.md) · [MCP 接入](docs/mcp-server.md) · [早期命令行与演示说明](https://github.com/FlyDaphnis/PaperRAG/blob/b9bb4ced967cba48b90436fb8a39a7d490b9bb82/README.md)
 
-- `GET /health` — indexed corpus readiness
-- `GET /ready` — answering readiness, model configuration, and active retriever
-- `GET /search?q=...` — ranked citable chunks
-- `POST /answer` — grounded answer with claims, citations, status, abstention reason, and optional `agent_trace` containing `steps`, `retrieval_rounds`, and `stop_reason`
-- `POST /literature-review` — fact-bound multi-paper review and research ideas
-
-See the [source guide](docs/architecture.md) for managed sessions, document
-ingestion and full-text tools.
-
-## Langfuse Cloud monitoring (optional)
-
-Install `.venv/bin/python -m pip install '.[observability]'`. The tested SDK is
-Langfuse 4.18.0 (OpenTelemetry); the container image includes this optional extra.
-Copy the Base URL, Public Key and Secret Key from your Cloud project into `.env`:
-
-```dotenv
-SC_RAG_LANGFUSE_ENABLED=true
-SC_RAG_LANGFUSE_CAPTURE_CONTENT=true
-LANGFUSE_BASE_URL=
-LANGFUSE_PUBLIC_KEY=
-LANGFUSE_SECRET_KEY=
-```
-
-Use the URL shown by your Langfuse project. For native deployment, edit the
-`.env` file in the checkout where you run PaperRAG. Restart the API and workers
-with these variables loaded. Keep secrets local and out of version control.
-Configuration placeholders have been added with monitoring disabled until setup.
-
-Each answer creates a trace inside its executing worker. Child observations
-cover retrieval, BM25, query embedding, Qdrant query, RRF, rerank, parent expansion,
-evidence selection, prompt construction, model attempts, validation and abstention.
-The final trace output contains the answer, citations and decision steps.
-Cloud monitoring does not replace the existing live SSE UI and does not add token
-streaming or durable replay. Other callers of shared instrumented helpers may
-also emit observations; literature-review and ingestion are not complete traced
-workflows in this version.
-
-Full recording uploads questions, prompts, candidate/evidence texts and answers
-to your Cloud project. Set `SC_RAG_LANGFUSE_CAPTURE_CONTENT=false` for metadata-only
-observations. Credentials/headers and embedding vectors are not captured; configured
-secret values are redacted from text. This is not general-purpose PII detection:
-personal information in papers/questions is still uploaded in full-content mode.
-Provider-reported usage is recorded when available; missing usage stays unknown.
-Cloud cost estimates require matching provider pricing and are not a billing ledger.
-
-Monitoring is optional and reporting errors do not change business responses.
-Exports are batched in the background; API shutdown attempts a bounded final flush.
-An abrupt process exit can lose buffered events. Existing generation continues on
-SSE disconnect, as before. After setup, ask one question and verify the `answer`
-trace and nested observations in the Cloud project. Offline tests do not prove
-Cloud delivery; cloud smoke verification requires configured credentials.
+项目基于 [SC-RAG-Agent](https://github.com/sylviaedward/SC-RAG-Agent/tree/d2937c44329535708354353e1dda8e17ba070980) 开发，代码包沿用 `sc_rag` 命名。相关组件的版权与许可见 [WeKnora MIT 声明](licenses/WeKnora-MIT.txt)。
