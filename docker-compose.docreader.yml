@@ -1,0 +1,21 @@
+services:
+  docreader:
+    # Source-build pin matches vendored proto; this is a local image, not a registry digest.
+    image: sc-rag-docreader:cbdcebabf48c5ee2d6868b370326aa8341703f62
+    build:
+      context: https://github.com/Tencent/WeKnora.git#cbdcebabf48c5ee2d6868b370326aa8341703f62
+      dockerfile: docker/Dockerfile.docreader
+      args:
+        VERSION_ARG: sc-rag-source-pin
+        COMMIT_ID_ARG: cbdcebabf48c5ee2d6868b370326aa8341703f62
+    ports:
+      - "127.0.0.1:50051:50051"
+    environment:
+      DOCREADER_PDF_FORCE_SCANNED: "false"
+      DOCREADER_PDF_DETECT_HEADINGS: "false"
+      DOCREADER_PDF_RENDER_VECTOR_FIGURES: "false"
+    healthcheck:
+      test: ["CMD", "/bin/grpc_health_probe", "-addr=localhost:50051"]
+      interval: 10s
+      timeout: 5s
+      retries: 12

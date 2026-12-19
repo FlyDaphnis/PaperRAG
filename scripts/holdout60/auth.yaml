@@ -1,0 +1,10 @@
+services:
+  app:
+    environment:
+      GRPC_AUTH_TOKEN: ${GRPC_AUTH_TOKEN:?Require local DocReader token}
+    volumes:
+      - ${HOLDOUT_FILES:?Require local file directory}:/data/files
+  docreader:
+    environment:
+      GRPC_AUTH_TOKEN: ${GRPC_AUTH_TOKEN:?Require local DocReader token}
+

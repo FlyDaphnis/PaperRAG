@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>论文问答盲测 · WeKnora 与完整项目</title>
+<style>
+:root{color-scheme:light;--ink:#152d3a;--muted:#536976;--teal:#006b5c;--slate:#506e92;--line:#d6e1e4}
+*{box-sizing:border-box}body{margin:0;font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;background:#f4f7f7;color:var(--ink);font-variant-numeric:tabular-nums}
+main{max-width:1270px;padding:32px 4%;margin:auto}h1,h2,h3,p,pre{margin:0}h1{font-size:clamp(25px,4vw,36px);letter-spacing:-.04em}h2{font-size:19px}h3{font-size:16px}
+small,footer,.muted{color:var(--muted);font-size:13px}button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 13px;background:#fff;max-width:100%}button,select,summary{cursor:pointer}
+button:hover,button.on{border-color:var(--teal);color:var(--teal);background:#e5f3ed}button.on{box-shadow:inset 0 0 0 1px var(--teal)}
+header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}nav{justify-content:flex-start;margin:12px 0}nav input{flex:1;min-width:min(220px,100%)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:17px 0}section,article{min-width:0;background:white;border:1px solid var(--line);border-radius:15px;padding:20px}b{font-size:16px}strong,.pass{color:var(--teal)}.fail{color:#a63a24}
+#bars>div{display:grid;grid-template-columns:95px 1fr 1fr 72px;gap:12px;margin-top:12px;align-items:center}.bar{height:9px;border-radius:4px;background:#eef2f4;overflow:hidden}.bar div{height:100%;background:var(--slate)}.new div{background:var(--teal)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;margin-bottom:19px}#grid button{font-size:13px;padding:5px}#key,.note{background:#eef6f4;border-radius:8px;padding:12px 15px;margin-top:8px}
+pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;max-height:450px;overflow:auto}article>pre{margin:16px 0}.note,details pre{font-size:14px}.note{background:#f2f5f7}summary{padding:8px 0;color:var(--teal)}a{color:var(--teal)}
+#question{scroll-margin-top:14px}footer{margin-top:20px}.badges{font-size:13px;display:flex;gap:12px;margin-top:10px}
+@media(max-width:760px){.pair{grid-template-columns:1fr}main{padding:18px 3%}section,article{padding:14px}#bars>div{grid-template-columns:76px 1fr 1fr 56px;gap:6px;font-size:13px}}
+</style></head><body>
+<main>
+<header><div><small>论文知识库　/　2026.12.14　/　独立新题</small><h1>WeKnora 与完整项目</h1>
+<p class="muted">61 篇论文　·　1,354 页　·　60 道新题　·　每题 3 轮　·　360 次主试验</p></div>
+<nav><button data-m="strict" class="on">严格通过</button><button data-m="correct">核心正确</button><select id="cap" aria-label="输出预算"><option value="B">统一预算首答</option><option value="extended">首份有效正文</option></select></nav></header>
+<div class="pair"><section><h2 id="mt"></h2><p class="muted" style="margin-top:10px">B WeKnora　/　D 完整项目</p><p id="big" style="font-size:30px"></p><p id="detail"></p><p class="note" id="rate"></p><p class="muted" id="budget"></p></section>
+<section><div class="line"><h2>各类通过次数</h2><small>每类 36 次　B / D</small></div><div id="bars"></div></section></div>
+<section>
+<div class="line"><h2>按题查证</h2><small id="count"></small></div>
+<nav><select id="cat" aria-label="题型"><option value="">全部题型</option></select><select id="diff" aria-label="题目表现"><option value="">全部结果</option><option value="1">完整项目领先</option><option value="-1">WeKnora 领先</option><option value="0">持平</option><option value="miss">项目有失分</option><option value="cite">有事实正确但缺出处的回答</option></select><input type="search" id="query" placeholder="题号、关键词或论文简称" aria-label="搜索"></nav>
+<div id="grid"></div>
+<div id="question"><div class="line"><h2 id="label"></h2><nav id="rounds"><button data-n="0">第 1 轮</button><button data-n="1">第 2 轮</button><button data-n="2">第 3 轮</button></nav></div><b id="q"></b><details open><summary>核对参考答案及 PDF 页码</summary><pre id="key"></pre></details></div>
+</section>
+<div class="pair" id="answers"></div>
+<footer>均用 deepseek-flash 独立作答。仅正文前用尽预算时按预先设定阶梯补测。引用卡片的标题在此规范显示，原始返回和执行事件可逐条查看。<a href="report.md">读报告</a>　<a href="trials.csv">评分明细</a>　<a href="../../data/eval/lidar-holdout60/protocol.md">预注册</a></footer>
+</main><script>
+const data=__DATA__;
+const $=s=>document.querySelector(s), make=(tag,p,t,cls)=>{let e=document.createElement(tag);if(t!=null)e.textContent=t;if(cls)e.className=cls;p.append(e);return e};
+let id=Object.hasOwn(data.cases,location.hash.slice(1))?location.hash.slice(1):'X02', round=0, m='strict';
+const pair=o=>[$('#cap').value,'D'].map(a=>o[a]), sum=arr=>arr.reduce((z,r)=>z+r[m],0), rate=n=>(n*100/180).toFixed(1)+'%';
+for(const [k,n] of Object.entries(data.cats))make('option',$('#cat'),n).value=k;
+if(!data.extra)$('#cap').hidden=true;
+function refresh(){
+ document.querySelectorAll('[data-m]').forEach(e=>e.classList.toggle('on',m===e.dataset.m));
+ const scores=pair(data.scores),[b,d]=scores.map(t=>t.overall);
+ $('#mt').textContent=m==='strict'?'严格通过率':'核心正确率';
+ $('#big').textContent=rate(b[m])+' / ';make('strong',$('#big'),rate(d[m]));
+ $('#detail').textContent='通过 '+b[m]+' / '+d[m]+' 次　·　每组 180 次';
+ $('#rate').textContent=m==='strict'?'关键事实正确且来源符合要求。准确拒答可免页码。':'按题核对关键事实、归属和单位，单独评估页码。';
+ $('#budget').textContent='WeKnora 首答上限 '+data.cap.toLocaleString()+' Token。'+(data.extra?'另有 '+data.extra+' 次加预算调用。':'无额外预算补测。')+'失败保留在分母内。';
+ $('#bars').replaceChildren();
+ for(const [k,name] of Object.entries(data.cats)){
+   let el=make('div',$('#bars')),v=scores.map(s=>s.by_category[k][m]);make('span',el,name);
+   v.forEach((n,i)=>make('div',make('div',el,null,i?'bar new':'bar')).style.width=n/36*100+'%');
+   make('span',el,v.join(' / '));
+ }
+ grid();
+}
+function grid(){
+ const cat=$('#cat').value,f=$('#diff').value,query=$('#query').value.trim().toLowerCase(),target=$('#grid');
+ target.replaceChildren();let shown=[];
+ for(const [k,o] of Object.entries(data.cases)){
+   if(!k.startsWith(cat)||!(k+' '+o.question+' '+o.key).toLowerCase().includes(query))continue;
+   let v=pair(o.answers),[b,d]=v.map(sum);
+   if(f==='miss'?d===3:f==='cite'?!v.flat().some(t=>t.correct&&!t.strict):f&&Math.sign(d-b)!==Number(f))continue;
+   shown.push(k);
+   let e=make('button',target,k+'　'+b+' / '+d,d>b?'pass':d<b?'fail':'');
+   e.onclick=()=>{id=k; location.hash=k; show();$('#question').scrollIntoView({block:'nearest'})};
+ }
+ $('#count').textContent=shown.length+' 题　·　按钮为 B / D 三轮通过次数';
+ $('#question').hidden=!shown.length;
+ if(!shown.length){$('#answers').replaceChildren();make('p',target,'没有匹配项');return}
+ if(!shown.includes(id))id=shown[0];show()
+}
+function show(){
+ const o=data.cases[id];$('#label').textContent=id+'　'+data.cats[id[0]];$('#q').textContent=o.question;$('#key').textContent=o.key;
+ document.querySelectorAll('#grid button').forEach(b=>b.classList.toggle('on',b.textContent.startsWith(id)));
+ document.querySelectorAll('[data-n]').forEach(e=>e.classList.toggle('on',Number(e.dataset.n)===round));
+ $('#answers').replaceChildren();
+ pair(o.answers).forEach((arr,i)=>{
+  const t=arr[round],p=make('article',$('#answers')),line=make('div',p,null,'line');
+  make('h3',line,i?'D 完整项目':'B WeKnora');make('b',line,t[m]?'通过':'未通过',t[m]?'pass':'fail');
+  const meta=make('div',p,null,'badges');make('span',meta,t.correct?'✓ 核心事实':'× 核心事实');make('span',meta,t.sources?'✓ 来源要求':'× 来源要求');make('span',meta,t.seconds.toFixed(2)+' s');
+  make('pre',p,t.text);make('div',p,t.why,'note');
+  const more=make('details',p);make('summary',more,'执行记录');make('pre',more,t.trail);make('a',p,'原始答卷').href=t.path;
+ });
+}
+document.querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>{m=e.dataset.m;refresh()});
+document.querySelectorAll('[data-n]').forEach(e=>e.onclick=()=>{round=Number(e.dataset.n);show()});
+for(const sel of ['#diff','#cat','#query'])$(sel).oninput=grid;
+$('#cap').onchange=refresh;refresh();
+</script></body></html>

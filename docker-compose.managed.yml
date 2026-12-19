@@ -1,0 +1,71 @@
+# Standalone managed composition: docker compose -f docker-compose.managed.yml ...
+x-managed: &managed
+  extends:
+    file: docker-compose.yml
+    service: api
+  env_file: .env
+  environment:
+    SC_RAG_MANAGED: 'true'
+    SC_RAG_DATA_DIR: /app/artifacts/managed
+    SC_RAG_DATABASE_PATH: /app/artifacts/managed/sc_rag.sqlite3
+    SC_RAG_REDIS_URL: redis://redis:6379/0
+    SC_RAG_QDRANT_URL: http://qdrant:6333
+  volumes:
+    - ./artifacts:/app/artifacts:rw
+  restart: unless-stopped
+  depends_on:
+    redis:
+      condition: service_healthy
+    qdrant:
+      condition: service_started
+services:
+  qdrant:
+    extends:
+      file: docker-compose.yml
+      service: qdrant
+    ports:
+      - '127.0.0.1:6333:6333'
+  redis:
+    image: redis:7.4.2
+    command: [redis-server, --appendonly, 'yes']
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:6379:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  api:
+    <<: *managed
+    ports: !override
+      - '127.0.0.1:${SC_RAG_API_PORT:-8000}:8000'
+  ingest-worker:
+    <<: *managed
+    command: [python, -m, sc_rag.workers, --queue, ingest]
+    ports: !reset []
+    healthcheck: !reset null
+  answer-worker:
+    <<: *managed
+    command: [python, -m, sc_rag.workers, --queue, answer]
+    ports: !reset []
+    healthcheck: !reset null
+  dispatcher:
+    <<: *managed
+    command: [python, -m, sc_rag.workers, --queue, dispatch]
+    ports: !reset []
+    healthcheck: !reset null
+  ui:
+    environment:
+      SC_RAG_MANAGED: 'true'
+    extends:
+      file: docker-compose.yml
+      service: ui
+    restart: unless-stopped
+    ports: !override
+      - '127.0.0.1:${SC_RAG_UI_PORT:-8501}:8501'
+volumes:
+  qdrant_storage:
+  redis_data:

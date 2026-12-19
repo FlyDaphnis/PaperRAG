@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sc-rag"
+version = "0.1.0"
+description = "Evidence-grounded literature assistant for stochastic computing"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.110",
+  "pydantic>=2.6",
+  "pymupdf>=1.24",
+  "uvicorn>=0.29",
+  "sqlalchemy>=2,<3",
+  "alembic>=1.14,<2",
+  "rq>=2,<3",
+  "redis>=5,<7",
+  "python-multipart>=0.0.20",
+  "python-dotenv>=1,<2",
+]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.30,<2", "qdrant-client>=1.20,<2", "numpy>=1.26"]
+docreader = ["grpcio>=1.85.1", "protobuf>=7.35.1,<8"]
+observability = ["langfuse==4.18.0"]
+qdrant = ["qdrant-client>=1.20,<2", "numpy>=1.26"]
+dev = ["pytest>=8", "httpx>=0.27", "black==26.10.1", "setuptools>=71"]
+hybrid = [
+  "huggingface-hub>=0.34,<1",
+  "numpy>=1.26",
+  "sentence-transformers>=3.4,<4",
+  "transformers>=4.41,<5",
+]
+ui = ["streamlit>=1.43"]
+
+[project.scripts]
+sc-rag-mcp = "sc_rag.mcp_server:main"
+sc-rag-ingest = "sc_rag.ingestion.manifest:main"
+sc-rag-search = "sc_rag.retrieval.bm25:main"
+sc-rag-dense-search = "sc_rag.retrieval.dense:main"
+sc-rag-hybrid-search = "sc_rag.retrieval.hybrid:main"
+sc-rag-answer = "sc_rag.answering:main"
+sc-rag-review = "sc_rag.literature_review:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"sc_rag.repositories" = ["migrations/*.py", "migrations/versions/*.py"]
+
+[tool.black]
+line-length = 110
+target-version = ["py311"]
+force-exclude = '/(proto|migrations)/'

@@ -1,0 +1,372 @@
+{
+  "version": "7b7f3fc0-5200-4ab1-a5ed-ccf7179c19c4",
+  "papers": [
+    {
+      "id": "paper-1cfc2019a0bdf7a1",
+      "file": "2015_Petit_传感器远程攻击演示.pdf",
+      "sha256": "1cfc2019a0bdf7a13529713a9137bfa8d9d173db650397f8fc02d99a8c5754ea",
+      "pages": 91
+    },
+    {
+      "id": "paper-50c03a67fde277b2",
+      "file": "2016_OHEM_在线困难样本挖掘.pdf",
+      "sha256": "50c03a67fde277b2e4e0797224c2d9aec77f0939cc9cfbb2ea24509317a4e9e6",
+      "pages": 9
+    },
+    {
+      "id": "paper-8428c6e61f9fec33",
+      "file": "2017_IllusionDazzle_光学欺骗与致盲.pdf",
+      "sha256": "8428c6e61f9fec33ef5909738e5da60e7c5623c8349a25b02d2b8e2460a3e61d",
+      "pages": 23
+    },
+    {
+      "id": "paper-aeeecb9130a2ece9",
+      "file": "2019_LiDARAdv_可摆放对抗物体.pdf",
+      "sha256": "aeeecb9130a2ece9cfbe402bfe145dd2714edc21182a3fba69ebe521a021cfcf",
+      "pages": 14
+    },
+    {
+      "id": "paper-7421c2995ac153f3",
+      "file": "2019_LiDARSpoofing_遮挡模式欺骗攻击.pdf",
+      "sha256": "7421c2995ac153f32491518bf3bb081e0fbf0db56ff15bccbad7af67c25f2b52",
+      "pages": 15
+    },
+    {
+      "id": "paper-b1c4b0cb1bba2466",
+      "file": "2019_PointPillars_点云柱检测器.pdf",
+      "sha256": "b1c4b0cb1bba246637ac63ecc93919d3f298cc816e8eab129eb9c6d5c4606a2c",
+      "pages": 9
+    },
+    {
+      "id": "paper-d0d7bbf10a93c2ed",
+      "file": "2020_CARLO-SVF_遮挡不变性检测与融合.pdf",
+      "sha256": "d0d7bbf10a93c2edb6df22571c4dbb6469564dc54c2047df1999c3bc216dc804",
+      "pages": 19
+    },
+    {
+      "id": "paper-344f55cb5b30ecfd",
+      "file": "2020_MultimodalScenario_多模态安全关键场景生成.pdf",
+      "sha256": "344f55cb5b30ecfdab4b6c3890abe3fb7b8566602d6683ce2e845d29f462729c",
+      "pages": 8
+    },
+    {
+      "id": "paper-0add78e7757f175d",
+      "file": "2020_PhysRealizable_物理对抗物体.pdf",
+      "sha256": "0add78e7757f175d9541eaed3d5052f4eec01f754e07567c44402e6fa88496e1",
+      "pages": 10
+    },
+    {
+      "id": "paper-2e73fbb50366de0a",
+      "file": "2020_SquareAttack_查询高效黑盒攻击.pdf",
+      "sha256": "2e73fbb50366de0a5502749e526e7df9a0abc67dcf657b43a9dd760ae8c95461",
+      "pages": 34
+    },
+    {
+      "id": "paper-502e593a17dfa693",
+      "file": "2021_3DShadows_阴影检测隐藏攻击.pdf",
+      "sha256": "502e593a17dfa693ac822d42e091b3a8b7619c9875efe72720b8fdaf64445552",
+      "pages": 7
+    },
+    {
+      "id": "paper-df0682e20e57061e",
+      "file": "2021_3DTC2_时序一致性检测.pdf",
+      "sha256": "df0682e20e57061e729cfcfa6ede075edec697437eddeb85e8f500f0b4487584",
+      "pages": 6
+    },
+    {
+      "id": "paper-03ea415c0b2a89a7",
+      "file": "2021_FusionBlackBox_融合检测黑盒攻击.pdf",
+      "sha256": "03ea415c0b2a89a7c74c3753cdea695786a4fc6628fe4610ec9fbcf340438a31",
+      "pages": 18
+    },
+    {
+      "id": "paper-b0709f2df0431046",
+      "file": "2021_InvisibleBoth_多传感器融合攻击.pdf",
+      "sha256": "b0709f2df043104643ac808fba12973557d1ae1130dc22d8774a8ce4bd413112",
+      "pages": 19
+    },
+    {
+      "id": "paper-9366b324c00c1f9d",
+      "file": "2021_ObjectRemoval_目标移除攻击.pdf",
+      "sha256": "9366b324c00c1f9d38546f7e6269dfb0c1c0e1dc2cf3e045d7a1bfd57942d5a0",
+      "pages": 4
+    },
+    {
+      "id": "paper-39dde545fa66ae7d",
+      "file": "2021_PointGuard_可证明鲁棒分类.pdf",
+      "sha256": "39dde545fa66ae7debecdf750214a2c6730fa4b5a33b9400ab1bbf4b11606e85",
+      "pages": 14
+    },
+    {
+      "id": "paper-20b1306f15a83e37",
+      "file": "2021_RoadsidePhysical_路侧对抗物攻击.pdf",
+      "sha256": "20b1306f15a83e3722013707e57533149477deb68546a718242c69ff23456e3b",
+      "pages": 14
+    },
+    {
+      "id": "paper-6ab3cfb33fc718aa",
+      "file": "2021_ShadowCatcher_阴影几何检测幽灵目标.pdf",
+      "sha256": "6ab3cfb33fc718aa72f5cb836f77baeac0d96ed746fbc023204734d374d57859",
+      "pages": 21
+    },
+    {
+      "id": "paper-07c71ea9051899b0",
+      "file": "2022_DriveFuzz_驾驶质量引导模糊测试.pdf",
+      "sha256": "07c71ea9051899b036d7c6a8f9b86df7ac76b03c02fb275a434deeb4776cdfa5",
+      "pages": 15
+    },
+    {
+      "id": "paper-29660c8d8df99d74",
+      "file": "2023_ADOPT_点级时序一致性检测.pdf",
+      "sha256": "29660c8d8df99d740ab98fd47668c2fb0bf47cedaca6a639e6bf3b8050592718",
+      "pages": 17
+    },
+    {
+      "id": "paper-4b8567174a6fff34",
+      "file": "2023_BeamScanning_非机械光束扫描.pdf",
+      "sha256": "4b8567174a6fff3453bbd3762570bd28b90d20f15a0038aa21141713d8077d36",
+      "pages": 8
+    },
+    {
+      "id": "paper-88a3815228c46337",
+      "file": "2023_ComprehensiveStudy_LiDAR检测鲁棒性研究.pdf",
+      "sha256": "88a3815228c46337f42c129a7e7a35c8927e74034385fc85c4595816522b2563",
+      "pages": 30
+    },
+    {
+      "id": "paper-a1eb0567682c85bb",
+      "file": "2023_DenseRL_安全验证加速.pdf",
+      "sha256": "a1eb0567682c85bb12fa24fadde7d39fa4d119ee4ecc182f02416ce381eb1072",
+      "pages": 13
+    },
+    {
+      "id": "paper-892cd9527bb88c49",
+      "file": "2023_MetaLiDAR_LiDAR感知变形测试.pdf",
+      "sha256": "892cd9527bb88c49ca3fa194488784940b7ea9d61d21e4f34d7fb96f229eec2a",
+      "pages": 21
+    },
+    {
+      "id": "paper-f3ae08f279e5865d",
+      "file": "2023_PLALiDAR_激光注入物理攻击.pdf",
+      "sha256": "f3ae08f279e5865d1a19a9da588b29118f2f20146aca8a767fd2c51c375c9dbd",
+      "pages": 18
+    },
+    {
+      "id": "paper-a812ab0c0d82f271",
+      "file": "2023_PointDistiller_点云检测知识蒸馏.pdf",
+      "sha256": "a812ab0c0d82f27195f1c7dc53798dac4eeac59da4bdbe37bcd5f5134843562b",
+      "pages": 11
+    },
+    {
+      "id": "paper-5d6010ed941aa518",
+      "file": "2023_ScenarioSurvey_场景生成综述.pdf",
+      "sha256": "5d6010ed941aa51865de822ea5ab0cd194b5242e8aee484c227662b83a0e389a",
+      "pages": 18
+    },
+    {
+      "id": "paper-bf46549df171cf78",
+      "file": "2023_UnRockingDrones_声学注入攻击.pdf",
+      "sha256": "bf46549df171cf78bba11f89f6498ce11054bea1effef9efa0e238bfa6cd6365",
+      "pages": 18
+    },
+    {
+      "id": "paper-88480329903c9c4f",
+      "file": "2023_WraithLOP_物体性检测幽灵目标.pdf",
+      "sha256": "88480329903c9c4fbf6164be74d4184f7318619ae4e6a2879d5486338ca3398b",
+      "pages": 19
+    },
+    {
+      "id": "paper-48f7aa0c86d4a670",
+      "file": "2024_Adv3D_NeRF生成3D对抗样本.pdf",
+      "sha256": "48f7aa0c86d4a670b39f49a57eb953379c948542237f3c36374669ea398efd27",
+      "pages": 8
+    },
+    {
+      "id": "paper-162908ce52571247",
+      "file": "2024_DataFabrication_协同感知数据伪造.pdf",
+      "sha256": "162908ce52571247a3a6acf9be1f10bea9121f3f438692e8fe74ce1b048e9095",
+      "pages": 19
+    },
+    {
+      "id": "paper-247af093b8c5164c",
+      "file": "2024_EMTrig_电磁注入触发对抗样本.pdf",
+      "sha256": "247af093b8c5164c650ac73ac026bedb99c6c987faec08fdded0bdc6f3d554c7",
+      "pages": 14
+    },
+    {
+      "id": "paper-fef69a594102a8e4",
+      "file": "2024_IntensityACSAC_强度特征检测攻击.pdf",
+      "sha256": "fef69a594102a8e4d7ff2cf8d5f1c9b607a381cb9c03d848d834a97069982fb5",
+      "pages": 13
+    },
+    {
+      "id": "paper-489b5dafad436cef",
+      "file": "2024_LiDAttack_黑盒物理对抗物体攻击.pdf",
+      "sha256": "489b5dafad436cef9a376e59af298ab9cd06af9cf6d8174393bac681e4453f4e",
+      "pages": 16
+    },
+    {
+      "id": "paper-8fa9e447cac67b25",
+      "file": "2024_MEMSMirror_水浸式MEMS振镜.pdf",
+      "sha256": "8fa9e447cac67b2541180e1fc5088129eabbd8ea8beb3270a819ab88581d82ef",
+      "pages": 12
+    },
+    {
+      "id": "paper-bfca0cadc18b2b10",
+      "file": "2024_NavigatingThreats_物理攻击综述.pdf",
+      "sha256": "bfca0cadc18b2b10d909dbc4cd0db37bd339982e63f8bfa4fce128d809e088ed",
+      "pages": 35
+    },
+    {
+      "id": "paper-63b034907dd64d18",
+      "file": "2024_PhysicalAdversarialDecade_物理对抗十年综述.pdf",
+      "sha256": "63b034907dd64d1814b3d79e8fedf81aeb5fcfc424b1fea8ac0ff99a1abbd7b8",
+      "pages": 20
+    },
+    {
+      "id": "paper-00586c40ffbe67fe",
+      "file": "2024_SpoofingNewGen_新一代雷达欺骗.pdf",
+      "sha256": "00586c40ffbe67fe832a5c302825d9711f8a7e7475074ef898a80c8241c3e1b6",
+      "pages": 18
+    },
+    {
+      "id": "paper-88a15e21cad8a043",
+      "file": "2024_WangThesis_自动驾驶安全攻击博士论文.pdf",
+      "sha256": "88a15e21cad8a043e3a3be1258afe602bcd3183829233cf534036002ec63d424",
+      "pages": 243
+    },
+    {
+      "id": "paper-9d72c71e0577bc77",
+      "file": "2025_AdversarialFog_雾层攻击预处理滤波.pdf",
+      "sha256": "9d72c71e0577bc77dc5a81a1a1a81f12ed7084de5ff7ae8f04edfe890c063688",
+      "pages": 18
+    },
+    {
+      "id": "paper-67d270898de4cb25",
+      "file": "2025_AdverseWeatherSpoof_雨天增强欺骗.pdf",
+      "sha256": "67d270898de4cb25a32d2eab8525962409a7e2ce2a2ad8ffd02a816c6e707ecf",
+      "pages": 10
+    },
+    {
+      "id": "paper-f1ac74042c0713b0",
+      "file": "2025_DetStorm_物理延迟攻击.pdf",
+      "sha256": "f1ac74042c0713b0c353ffdb8377ba1467b9c74358f97c26f431787c891c7d84",
+      "pages": 18
+    },
+    {
+      "id": "paper-1c570e7d75c2e9b1",
+      "file": "2025_DynamicPAE_场景感知物理对抗样本生成.pdf",
+      "sha256": "1c570e7d75c2e9b18d0a4b279e3107c1d244989de2138697f6fb13f3c5bf8ab7",
+      "pages": 18
+    },
+    {
+      "id": "paper-7523146f8a0a7959",
+      "file": "2025_FADE_融合感知容错测试.pdf",
+      "sha256": "7523146f8a0a795971494e3a6ca2da2286dbd6f923dc6c9a712041ef7a89d15e",
+      "pages": 24
+    },
+    {
+      "id": "paper-690e07fc71f25fb3",
+      "file": "2025_FuzzSense_自动驾驶模糊测试框架.pdf",
+      "sha256": "690e07fc71f25fb3351118990a6cddc211c7671ff5f121d5688dcc29af5a9e69",
+      "pages": 6
+    },
+    {
+      "id": "paper-554109622ca7e3ba",
+      "file": "2025_LaserSpoofing_激光欺骗能力量化与对策.pdf",
+      "sha256": "554109622ca7e3baf5cbdadf10cc4c474f6a29f6cbfd89f7ea0750818d4724a2",
+      "pages": 17
+    },
+    {
+      "id": "paper-e1fc24d92d43100a",
+      "file": "2025_LatentVariableTPAMI_迁移查询融合攻击.pdf",
+      "sha256": "e1fc24d92d43100af0256591d1119924e96dd7b837bffa2f772352251cb20e4c",
+      "pages": 11
+    },
+    {
+      "id": "paper-78cb959b52a6f2d5",
+      "file": "2025_LocalSparseness_局部稀疏3D对抗攻击.pdf",
+      "sha256": "78cb959b52a6f2d5e96913738ffb83a9ee2d9e9e3f0fdb9618de4c1280d777fc",
+      "pages": 23
+    },
+    {
+      "id": "paper-c6a6b2b9f36729a6",
+      "file": "2025_SensorSecuritySurvey_传感器安全综述.pdf",
+      "sha256": "c6a6b2b9f36729a6ecb9a9239aa6560897a5dfb58e2851a85920fd9f85552956",
+      "pages": 29
+    },
+    {
+      "id": "paper-b6bab4cb4bc70bd2",
+      "file": "2025_ShadowAnalyzer_幽灵目标检测.pdf",
+      "sha256": "b6bab4cb4bc70bd27e00d0bd62a5ce7996b2fc4750539c92612b4c177e03c672",
+      "pages": 12
+    },
+    {
+      "id": "paper-7a6ecec65a988332",
+      "file": "2025_ShadowHack_物理阴影攻击与防御.pdf",
+      "sha256": "7a6ecec65a9883327613bcd88e19c3001b4854322f8e087130118ffbb7191f74",
+      "pages": 19
+    },
+    {
+      "id": "paper-33d4698684320d3b",
+      "file": "2025_SoKSensorAttacks_传感器攻击综述.pdf",
+      "sha256": "33d4698684320d3b062e403fd977c774222751583bcfc45a5927b1e65f1c6942",
+      "pages": 24
+    },
+    {
+      "id": "paper-82dfde62a9b251de",
+      "file": "2025_ThermalPAE_热成像物理对抗服.pdf",
+      "sha256": "82dfde62a9b251deb2319f9952aebc5d1e92c60c6f1bd9933ac2b5cf44b3cf94",
+      "pages": 17
+    },
+    {
+      "id": "paper-a94d0c84394e9dd8",
+      "file": "2026_ATLAS_对抗LiDAR评测基准.pdf",
+      "sha256": "a94d0c84394e9dd8b1b1dd9ff16b90a7360a616e5b62a98e58043b74e3b9859f",
+      "pages": 20
+    },
+    {
+      "id": "paper-af3f83e848afcdf5",
+      "file": "2026_CMSCrossModal_跨模态搜索攻击.pdf",
+      "sha256": "af3f83e848afcdf51f5c50cc756675dbad077cc1e820f4e7b1014a2eaba6829e",
+      "pages": 29
+    },
+    {
+      "id": "paper-1db899913b7a2ccb",
+      "file": "2026_ExteroceptiveSensors_外部感知传感器综述.pdf",
+      "sha256": "1db899913b7a2ccb6546f7a1741ab902ef15eb45f326efbcdd4b7ab28da9f646",
+      "pages": 37
+    },
+    {
+      "id": "paper-58c1e82c3b670ce9",
+      "file": "2026_LiDARSHIELD_对抗鲁棒性测试框架.pdf",
+      "sha256": "58c1e82c3b670ce977063c750a28a26e830fd897c90d91ebd8cdf7fc6adc5b83",
+      "pages": 6
+    },
+    {
+      "id": "paper-d66bc3d1f16e4be9",
+      "file": "2026_LidarFooler_点云物理后门攻击.pdf",
+      "sha256": "d66bc3d1f16e4be9a0f66fac3971ffc0bd4e43eace9212cb458e8aec551ea953",
+      "pages": 23
+    },
+    {
+      "id": "paper-16c6aebd68796bef",
+      "file": "2026_MirrorFailure_镜面反射感知失效.pdf",
+      "sha256": "16c6aebd68796bef254c5b445375476526cf949de510b2f75ef2831c1bbf64dd",
+      "pages": 19
+    },
+    {
+      "id": "paper-52356b3fdd8239db",
+      "file": "2026_OBJVanish_提示驱动生成不可见物体.pdf",
+      "sha256": "52356b3fdd8239db9b918f3610423964ce4196a2fce2739fc44a1e88e2c18be9",
+      "pages": 13
+    },
+    {
+      "id": "paper-630ca7374066e872",
+      "file": "2026_SAGE_可调控对抗场景生成.pdf",
+      "sha256": "630ca7374066e872eaafcec84e624575f5dfb03e88be6097224b234caed71c5b",
+      "pages": 40
+    }
+  ],
+  "extractor": "2.1"
+}

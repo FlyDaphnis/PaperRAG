@@ -1,0 +1,66 @@
+{
+  "scope": "all 45 unique PDFs, including text omitted by reference filtering",
+  "patterns": {
+    "E1": "coffee|caffeine|咖啡",
+    "E2": "\\bA100\\b|NVIDIA|\\bGPU\\b|wall.clock|显存"
+  },
+  "warning": "Absence of lexical matches is not a proof of semantic absence. Human review remains required.",
+  "hits": [
+    {
+      "question_id": "E2",
+      "paper_id": "paper-4bb7316238b1e05a",
+      "alias": "001_Investigating the bugs in reinforcement learning programs Insights from Stack Overflow and GitHub",
+      "pdf_page": 32,
+      "matches": [
+        " across different systems. RL workflows involve dynamic environments (e.g., OpenAI Gym, MuJoCo) and GPU acceleration (e.g., CUDA, cuDNN), which may require frequent updates or specific driver compatibility. Unlike traditional ML, RL experiments may also involve environment-specific "
+      ]
+    },
+    {
+      "question_id": "E2",
+      "paper_id": "paper-8dddd6497fe2b1b8",
+      "alias": "010_Collaborative Attack Sequence Generation Model Based on Multiagent Reinforcement Learning for Intelligent Traffic Signal",
+      "pdf_page": 11,
+      "matches": [
+        "n a PC, and the COP interacts with VISSIM for simulation of the I-SIG system. Ten we employ another GPU server to train both SAC and MAAC models, which are implemented using Python 3.5. During the training, the SAC and MAAC models will interact with the I-SIG environment to generate"
+      ]
+    },
+    {
+      "question_id": "E2",
+      "paper_id": "paper-f3803093a25651fa",
+      "alias": "021_Obfuscating IoT Device Scanning Activity via Adversarial Example Generation",
+      "pdf_page": 7,
+      "matches": [
+        "NADV on a Ubuntu 18.04.6 LTS server powered by two Intel Core i9-9820X CPUs, 64GB RAM, and two 2080 NVIDIA GPUs. 5.2. Experimental Settings Dataset. We have collected IoT device banners through the following process. Those IoT device banners are col- lected through the network scanning"
+      ]
+    },
+    {
+      "question_id": "E2",
+      "paper_id": "paper-0a092e785dabdbf7",
+      "alias": "022_Tactics, Techniques, and Procedures (TTPs) in Interpreted Malware A Zero-Shot Generation with Large Language Models",
+      "pdf_page": 16,
+      "matches": [
+        "lpip 453 No virtualnv-0.1.1 39 No fjkslfjsdgbjkbnjfdkq 4 No Users 14 No management 0 No ttensorflow gpu 130 No mgmtsdk v2 10801 No ttensorflow-gpu 130 No mgmtsdk v2 1 5042 No tequests 132 No mumpy-0.1 39 No tdwTauthAuthentication 130 No polaris 130 No SentinelOne.egg-info 0 No pylib",
+        "gbjkbnjfdkq 4 No Users 14 No management 0 No ttensorflow gpu 130 No mgmtsdk v2 10801 No ttensorflow-gpu 130 No mgmtsdk v2 1 5042 No tequests 132 No mumpy-0.1 39 No tdwTauthAuthentication 130 No polaris 130 No SentinelOne.egg-info 0 No pylibscate 1 No rfquests 132 No PyLibUtil 16 No "
+      ]
+    },
+    {
+      "question_id": "E2",
+      "paper_id": "paper-f4c9545fa0ec81e9",
+      "alias": "040_Blind Motion Deblurring Super-Resolution When Dynamic Spatio-Temporal Learning Meets Static Image Understanding",
+      "pdf_page": 9,
+      "matches": [
+        "arch grant from Baidu on autonomous driving. The authors gratefully acknowledge the GPUs donated by NVIDIA Corporation. We thank all anonymous reviewers and editors for their constructive comments. REFERENCES [1] Z. Wang, J. Chen, and S. C. Hoi, “Deep learning for image super- resoluti"
+      ]
+    },
+    {
+      "question_id": "E2",
+      "paper_id": "paper-c51b886ce7f12c99",
+      "alias": "Hierarchical quantum classifiers",
+      "pdf_page": 7,
+      "matches": [
+        "ve). J.L., and A.H. are supported by EPSRC [EP/L015242/1]. We gratefully acknowledge the support of NVIDIA Corporation with the donation of the Titan Xp GPU used for this research. AUTHOR CONTRIBUTIONS E.G., A.H., J.L., and A.G. designed the classiﬁers. M.B., E.G., and J.L. designed th",
+        "2/1]. We gratefully acknowledge the support of NVIDIA Corporation with the donation of the Titan Xp GPU used for this research. AUTHOR CONTRIBUTIONS E.G., A.H., J.L., and A.G. designed the classiﬁers. M.B., E.G., and J.L. designed the experiments. A.H. and J.L. performed the complex"
+      ]
+    }
+  ]
+}

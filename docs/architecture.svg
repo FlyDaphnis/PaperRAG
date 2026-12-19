@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="1056" viewBox="0 0 1360 1056" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">PaperRAG 受管模式架构</title>
+  <desc id="desc">从左到右阅读每一行。网页通过 FastAPI 创建受管任务，SQLite 保存状态和事件，Redis 与 RQ 调度问答和入库。问答分为普通问答、全文统计和深度检索。MCP 直接复用只读工具。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 8 4 0 8Z" fill="#708197"/>
+    </marker>
+    <style>
+      text { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #172f48 }
+      .title { font-size: 34px; font-weight: 700 }
+      .section { font-size: 21px; font-weight: 650 }
+      .node { font-size: 20px; font-weight: 600; text-anchor: middle }
+      .detail { font-size: 16px; fill: #415972; text-anchor: middle }
+      .note { font-size: 17px; fill: #455c73; text-anchor: end }
+      .number { font-family: monospace; font-size: 17px; font-weight: 700; text-anchor: middle; fill: white }
+      .flow { fill: none; stroke: #708197; stroke-width: 2; stroke-linejoin: round; marker-end: url(#arrow) }
+    </style>
+  </defs>
+  <rect width="1360" height="1056" fill="#f6f8fc" rx="20"/>
+  <text x="48" y="61" class="title">PaperRAG 受管模式架构</text>
+  <text x="1312" y="57" class="note">从左向右阅读每条路径　·　问答和入库由独立 Worker 执行</text>
+  <g id="lane-1">
+    <rect x="40" y="96" width="1280" height="162" rx="18" fill="#eaf1ff"/>
+    <rect x="64" y="114" width="40" height="28" rx="8" fill="#275bb2"/>
+    <text class="number" x="84" y="134">01</text>
+    <text class="section" x="118" y="135" style="fill:#275bb2">网页提交任务</text>
+    <text class="note" x="1296" y="134">SSE 从 SQLite 读取事件，断线后按事件序号续传</text>
+    <g transform="translate(64,156)">
+      <rect width="272" height="76" rx="11" fill="#ffffff" stroke="#d6dfe8"/>
+      <text x="136" y="31" class="node">Streamlit</text>
+      <text x="136" y="56" class="detail">ui/managed.py</text>
+    </g>
+    <path class="flow" d="M342 194h35"/>
+    <g transform="translate(384,156)">
+      <rect width="272" height="76" rx="11" fill="#ffffff" stroke="#d6dfe8"/>
+      <text x="136" y="31" class="node">FastAPI</text>
+      <text x="136" y="56" class="detail">创建运行或提交文档</text>
+    </g>
+    <path class="flow" d="M662 194h35"/>
+    <g transform="translate(704,156)">
+      <rect width="272" height="76" rx="11" fill="#ffffff" stroke="#d6dfe8"/>
+      <text x="136" y="31" class="node">SQLite · 业务状态</text>
+      <text x="136" y="56" class="detail">保存快照和待投递任务</text>
+    </g>
+    <path class="flow" d="M982 194h35"/>
+    <g transform="translate(1024,156)">
+      <rect width="272" height="76" rx="11" fill="#ffffff" stroke="#d6dfe8"/>
+      <text x="136" y="31" class="node">Redis + RQ</text>
+      <text x="136" y="56" class="detail">投递到 answer 或 ingest</text>
+    </g>
+  </g>
+  <g id="lane-2">
+    <rect x="40" y="278" width="1280" height="342" rx="18" fill="#e1f5f0"/>
+    <rect x="64" y="296" width="40" height="28" rx="8" fill="#006b61"/>
+    <text class="number" x="84" y="316">02</text>
+    <text class="section" x="118" y="317" style="fill:#006b61">问答队列  /  answer</text>
+    <text class="note" x="1296" y="316">根据问题和指定范围选择路径，最终结果写回会话</text>
+    <g transform="translate(64,442)">
+      <rect width="272" height="76" rx="11" fill="#ffffff" stroke="#d6dfe8"/>
+      <text x="136" y="31" class="node">Answer Worker</text>
+      <text x="136" y="56" class="detail">按版本装配检索器与模型</text>
+    </g>
+    <path class="flow" d="M342 480h35"/>
+    <g transform="translate(384,442)">
+      <rect width="272" height="76" rx="11" fill="#ffffff" stroke="#d6dfe8"/>
+      <text x="136" y="31" class="node">问答入口</text>
+      <text x="136" y="56" class="detail">GroundedAnswerService</text>
+    </g>
+    <path class="flow" d="M662 480H680V390H697"/>
+    <path class="flow" d="M662 480H697"/>
+    <path class="flow" d="M662 480H680V570H697"/>
+    <g transform="translate(704,352)">
+      <rect width="272" height="76" rx="11" fill="#ffffff" stroke="#d6dfe8"/>
+      <text x="136" y="31" class="node">普通问答</text>
+      <text x="136" y="56" class="detail">按范围取证或检索候选</text>
+    </g>
+    <path class="flow" d="M982 390h35"/>
+    <g transform="translate(1024,352)">
+      <rect width="272" height="76" rx="11" fill="#ffffff" stroke="#d6dfe8"/>
+      <text x="136" y="31" class="node">生成与校验</text>
+      <text x="136" y="56" class="detail">组织证据、核对引用、拒答</text>
+    </g>
+    <g transform="translate(704,442)">
+      <rect width="272" height="76" rx="11" fill="#ffffff" stroke="#d6dfe8"/>
+      <text x="136" y="31" class="node">全文统计</text>
+      <text x="136" y="56" class="detail">逐页扫描并跟随分页</text>
+    </g>
+    <path class="flow" d="M982 480h35"/>
+    <g transform="translate(1024,442)">
+      <rect width="272" height="76" rx="11" fill="#ffffff" stroke="#d6dfe8"/>
+      <text x="136" y="31" class="node">核对命中结果</text>
+      <text x="136" y="56" class="detail">篇数、次数、原文与来源</text>
+    </g>
+    <g transform="translate(704,532)">
+      <rect width="272" height="76" rx="11" fill="#ffffff" stroke="#d6dfe8"/>
+      <text x="136" y="31" class="node">深度检索</text>
+      <text x="136" y="56" class="detail">由模型选择只读工具</text>
+    </g>
+    <path class="flow" d="M982 570h35"/>
+    <g transform="translate(1024,532)">
+      <rect width="272" height="76" rx="11" fill="#ffffff" stroke="#d6dfe8"/>
+      <text x="136" y="31" class="node">综合已收集的片段</text>
+      <text x="136" y="56" class="detail">复用普通问答的生成与校验</text>
+    </g>
+  </g>
+  <g id="lane-3">
+    <rect x="40" y="640" width="1280" height="162" rx="18" fill="#fff1e2"/>
+    <rect x="64" y="658" width="40" height="28" rx="8" fill="#98531b"/>
+    <text class="number" x="84" y="678">03</text>
+    <text class="section" x="118" y="679" style="fill:#98531b">入库队列  /  ingest</text>
+    <text class="note" x="1296" y="678">新版本校验后发布，运行中的问答继续读取已固定的版本</text>
+    <g transform="translate(64,700)">
+      <rect width="272" height="76" rx="11" fill="#ffffff" stroke="#d6dfe8"/>
+      <text x="136" y="31" class="node">Ingest Worker</text>
+      <text x="136" y="56" class="detail">DocumentService.execute</text>
+    </g>
+    <path class="flow" d="M342 738h35"/>
+    <g transform="translate(384,700)">
+      <rect width="272" height="76" rx="11" fill="#ffffff" stroke="#d6dfe8"/>
+      <text x="136" y="31" class="node">解析与结构分块</text>
+      <text x="136" y="56" class="detail">PDF 页码、父块与子块</text>
+    </g>
+    <path class="flow" d="M662 738h35"/>
+    <g transform="translate(704,700)">
+      <rect width="272" height="76" rx="11" fill="#ffffff" stroke="#d6dfe8"/>
+      <text x="136" y="31" class="node">构建索引快照</text>
+      <text x="136" y="56" class="detail">文本、BM25 与向量集合</text>
+    </g>
+    <path class="flow" d="M982 738h35"/>
+    <g transform="translate(1024,700)">
+      <rect width="272" height="76" rx="11" fill="#ffffff" stroke="#d6dfe8"/>
+      <text x="136" y="31" class="node">发布版本</text>
+      <text x="136" y="56" class="detail">SQLite 切换活动索引指针</text>
+    </g>
+  </g>
+  <g id="lane-4">
+    <rect x="40" y="822" width="1280" height="162" rx="18" fill="#f0eafe"/>
+    <rect x="64" y="840" width="40" height="28" rx="8" fill="#7052a0"/>
+    <text class="number" x="84" y="860">04</text>
+    <text class="section" x="118" y="861" style="fill:#7052a0">MCP 只读访问</text>
+    <text class="note" x="1296" y="860">与网页 Agent 共用工具实现，由外部客户端决定下一步</text>
+    <g transform="translate(64,882)">
+      <rect width="272" height="76" rx="11" fill="#ffffff" stroke="#d6dfe8"/>
+      <text x="136" y="31" class="node">Codex 等客户端</text>
+      <text x="136" y="56" class="detail">通过 stdio 调用</text>
+    </g>
+    <path class="flow" d="M342 920h35"/>
+    <g transform="translate(384,882)">
+      <rect width="272" height="76" rx="11" fill="#ffffff" stroke="#d6dfe8"/>
+      <text x="136" y="31" class="node">MCP Server</text>
+      <text x="136" y="56" class="detail">mcp_server.py</text>
+    </g>
+    <path class="flow" d="M662 920h35"/>
+    <g transform="translate(704,882)">
+      <rect width="272" height="76" rx="11" fill="#ffffff" stroke="#d6dfe8"/>
+      <text x="136" y="31" class="node">检查可见范围</text>
+      <text x="136" y="56" class="detail">tools/access.py</text>
+    </g>
+    <path class="flow" d="M982 920h35"/>
+    <g transform="translate(1024,882)">
+      <rect width="272" height="76" rx="11" fill="#ffffff" stroke="#d6dfe8"/>
+      <text x="136" y="31" class="node">CorpusTools</text>
+      <text x="136" y="56" class="detail">排序检索、全文检索、读原文</text>
+    </g>
+  </g>
+  <text x="48" y="1029" font-size="17" fill="#455c73">混合检索　 BM25 + 向量 → RRF → 去重 → 可选重排 → MMR 与单篇限额 → 回捞父块</text>
+  <text class="note" x="1312" y="1029">可选追踪　 Langfuse</text>
+</svg>

@@ -1,0 +1,12 @@
+{
+  "questions": 20,
+  "answerable": 18,
+  "unanswerable_candidates": 2,
+  "source_papers_used": 10,
+  "unique_evidence_spans": 36,
+  "validation": "all positive evidence offsets, child intersections, and original PDF-page excerpts verified",
+  "review_status": "pending",
+  "source_chunks_sha256": "49609ee5cfe794a4da5ce442102e74868c4d42373e9c1373254f17711af5eefd",
+  "question_sha256": "17c6cf39530accd5c804d2994bcf3414db3fb686a06412150254c73f6c3ce123",
+  "gold_sha256": "55ad09fb1ded502706a95ce96642ebfd4c55366f84f13dddcc8f592ff01c77ef"
+}

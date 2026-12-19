@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>结构感知分块 · 回归对照</title>
+<style>
+:root{color-scheme:light;--ink:#152d3a;--muted:#536976;--teal:#006b5c;--slate:#506e92;--line:#d6e1e4}
+*{box-sizing:border-box}body{margin:0;font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;background:#f4f7f7;color:var(--ink);font-variant-numeric:tabular-nums}
+main{max-width:1270px;padding:32px 4%;margin:auto}h1,h2,h3,p,pre{margin:0}h1{font-size:clamp(25px,4vw,36px);letter-spacing:-.04em}h2{font-size:19px}h3{font-size:16px}
+small,footer,.muted{color:var(--muted);font-size:13px}button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 13px;background:#fff;max-width:100%}button,select,summary{cursor:pointer}
+button:hover,button.on{border-color:var(--teal);color:var(--teal);background:#e5f3ed}button.on{box-shadow:inset 0 0 0 1px var(--teal)}
+header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}nav{justify-content:flex-start;margin:12px 0}nav input{flex:1;min-width:min(220px,100%)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:17px 0}section,article{min-width:0;background:white;border:1px solid var(--line);border-radius:15px;padding:20px}b{font-size:16px}strong,.pass{color:var(--teal)}.fail{color:#a63a24}
+#bars>div{display:grid;grid-template-columns:95px 1fr 1fr 72px;gap:12px;margin-top:12px;align-items:center}.bar{height:9px;border-radius:4px;background:#eef2f4;overflow:hidden}.bar div{height:100%;background:var(--slate)}.new div{background:var(--teal)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;margin-bottom:19px}#grid button{font-size:13px;padding:5px}#key,.note{background:#eef6f4;border-radius:8px;padding:12px 15px;margin-top:8px}
+pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;max-height:450px;overflow:auto}article>pre{margin:16px 0}.note,details pre{font-size:14px}.note{background:#f2f5f7}summary{padding:8px 0;color:var(--teal)}a{color:var(--teal)}
+#question{scroll-margin-top:14px}footer{margin-top:20px}.badges{font-size:13px;display:flex;gap:12px;margin-top:10px}
+@media(max-width:760px){.pair{grid-template-columns:1fr}main{padding:18px 3%}section,article{padding:14px}#bars>div{grid-template-columns:76px 1fr 1fr 56px;gap:6px;font-size:13px}}
+</style></head><body>
+<main>
+<header><div><small>PAPER RAG　/　2026.12.14</small><h1>结构感知分块前后对照</h1><p class="muted">61 篇论文　·　60 道固定题　·　每题 3 轮　·　新旧共 720 份答卷</p></div>
+<nav id="arms"><button data-arm="D">D 完整项目</button><button data-arm="C">C 关闭工具</button></nav></header>
+<div class="pair"><section><h2>严格通过率</h2><p id="big" style="font-size:32px;margin:12px 0"></p><p id="detail"></p><p class="muted" id="core"></p><p class="note">严格通过要求核心事实正确，且论文和 PDF 页码符合题意。正确拒绝无依据的问题可免页码。每组 180 次，失败保留在分母中。</p></section>
+<section><div class="line"><h2>各题型严格通过次数</h2><small>每类 36 次　旧版 → 新版</small></div><div id="bars"></div></section></div>
+<section>
+<div class="line"><h2>逐题核查</h2><small>题号旁显示三轮中通过的次数</small></div>
+<nav><select id="cat" aria-label="题型"><option value="">所有题型</option></select><select id="change" aria-label="结果变化"><option value="">所有变化</option><option value="1">提升</option><option value="-1">下降</option><option value="0">持平</option></select><input type="search" id="query" placeholder="查找题号或问题关键词" aria-label="搜索"></nav>
+<div id="grid"></div>
+<div id="question"><div class="line"><h2 id="label"></h2><nav id="rounds"><button data-n="0">第 1 轮</button><button data-n="1">第 2 轮</button><button data-n="2">第 3 轮</button></nav></div><b id="q"></b>
+<details open><summary>参考答案与证据页</summary><pre id="key"></pre></details></div>
+</section>
+<div class="pair" id="answers"></div>
+<footer>本轮使用已公开的题目进行回归，部分修复直指这些题目。模型采用 deepseek-flash，业务提示词版本 22。对照含分块、表格读取与证据处理的共同变化。<a href="report.md">方法与评分</a>　<a href="trials.csv">评分明细</a></footer>
+</main><script>
+const data=__DATA__;
+const $=s=>document.querySelector(s),make=(tag,p,t,cls)=>{let e=document.createElement(tag);if(t!=null)e.textContent=t;if(cls)e.className=cls;p.append(e);return e};
+let arm='D',id=Object.hasOwn(data.cases,location.hash.slice(1))?location.hash.slice(1):'F05',round=0;
+const pair=(obj)=>['previous','active'].map(era=>obj[arm+'_'+era]);
+const sums=k=>pair(data.cases[k].answers).map(a=>a.reduce((s,x)=>s+x.strict,0));
+const pct=n=>(100*n/180).toFixed(1)+'%';
+for(const [key,name] of Object.entries(data.cats))make('option',$('#cat'),name).value=key;
+function refresh(){
+ document.querySelectorAll('[data-arm]').forEach(e=>e.classList.toggle('on',e.dataset.arm===arm));
+ const [x,y]=pair(data.scores),b=x.overall,n=y.overall;
+ $('#big').textContent=pct(b.strict)+' → '; make('strong',$('#big'),pct(n.strict));
+ $('#detail').textContent='通过 '+b.strict+' → '+n.strict+' 次　·　多数通过 '+b.majority+' → '+n.majority+' 题';
+ $('#core').textContent='核心正确率 '+pct(b.correct)+' → '+pct(n.correct);
+ $('#bars').replaceChildren();
+ for(const [k,name] of Object.entries(data.cats)){
+   const el=make('div',$('#bars')),v=[x,y].map(z=>z.by_category[k].strict);
+   make('span',el,name);v.forEach((num,i)=>make('div',make('div',el,null,i?'bar new':'bar')).style.width=num/36*100+'%');
+   make('span',el,v.join(' → '));
+ }
+ renderGrid();
+}
+function renderGrid(){
+ const cat=$('#cat').value,change=$('#change').value,query=$('#query').value.trim().toLowerCase();
+ const keys=Object.keys(data.cases).filter(k=>{const [a,b]=sums(k);return k.startsWith(cat)&&(!change||Math.sign(b-a)===Number(change))&&(k+' '+data.cases[k].question).toLowerCase().includes(query)});
+ $('#grid').replaceChildren();$('#answers').replaceChildren();$('#question').hidden=!keys.length;
+ if(!keys.length){make('p',$('#grid'),'暂无匹配');return}
+ if(!keys.includes(id))id=keys[0];
+ for(const k of keys){
+  const [a,b]=sums(k);let button=make('button',$('#grid'),k+'　'+a+'→'+b,k===id?'on':a<b?'pass':a>b?'fail':'');
+  button.onclick=()=>{id=k;renderGrid();$('#question').scrollIntoView({block:'nearest'})};
+ }
+ show();
+}
+function show(){
+ const r=data.cases[id];if(!r)return;
+ document.querySelectorAll('[data-n]').forEach(e=>e.classList.toggle('on',Number(e.dataset.n)===round));
+ $('#label').textContent=id+'　'+data.cats[id[0]];$('#q').textContent=r.question;$('#key').textContent=r.key;
+ $('#answers').replaceChildren();
+ pair(r.answers).forEach((arr,i)=>{
+  const t=arr[round],p=make('article',$('#answers')),line=make('div',p,null,'line');
+  make('h3',line,i?'新版 · 结构感知':'旧版 · 原索引');make('b',line,t.strict?'严格通过':'未通过',t.strict?'pass':'fail');
+  const m=make('div',p,null,'badges');make('span',m,t.correct?'✓ 核心事实':'× 核心事实');make('span',m,t.sources?'✓ 来源要求':'× 来源要求');make('span',m,t.seconds+' s');
+  make('pre',p,t.text);make('div',p,t.why,'note');
+  const more=make('details',p);make('summary',more,'执行轨迹');make('pre',more,[t.trail,t.stop].filter(Boolean).join('\n'));
+  make('a',p,'原始答卷').href=t.path;
+ });
+}
+document.querySelectorAll('[data-arm]').forEach(e=>e.onclick=()=>{arm=e.dataset.arm;refresh()});
+document.querySelectorAll('[data-n]').forEach(e=>e.onclick=()=>{round=Number(e.dataset.n);show()});
+for(const sel of ['#change','#cat','#query'])$(sel).oninput=renderGrid;
+refresh();
+</script></body></html>

@@ -1,0 +1,20 @@
+{"id":"T01","question":"有多少篇论文提到了 OpenPCDet？请给出全库总出现次数及所有命中论文和 PDF 页码。"}
+{"id":"T02","question":"有多少篇论文提到了 MMDetection3D？请给出全库总出现次数及所有命中论文和 PDF 页码。"}
+{"id":"T03","question":"AWSIM 在多少篇论文中出现过？请给出全库总出现次数及所有命中论文和 PDF 页码。"}
+{"id":"T04","question":"请返回所有包含 PointRCNN 的论文，给出论文数、总出现次数和每篇 PDF 命中页码。"}
+{"id":"T05","question":"有多少篇论文提到了 OpenPCDet-ZZ99？请给出全库总出现次数及所有命中论文和 PDF 页码。"}
+{"id":"T06","question":"请帮我统计 CARLA 的全库出现次数、命中篇数和每篇论文的 PDF 页码。"}
+{"id":"F01","question":"PointPillars 原论文摘要给出的完整检测流水线和更快版本各跑多少 Hz？请分别标明并附 PDF 页码。"}
+{"id":"F02","question":"PointDistiller 摘要中，4 倍压缩的 PointPillars 学生模型在 BEV 和 3D 检测上的 mAP 改善分别是多少？另给出分别超过教师的数值及 PDF 页码。"}
+{"id":"F03","question":"FuzzSense 论文摘要中，验证插件选用的仿真平台和自动驾驶软件平台分别叫什么？附 PDF 页码。"}
+{"id":"F04","question":"ScenarioSurvey 论文摘要将安全关键场景生成分为哪三类？还列了哪五种挑战？请附 PDF 页码。"}
+{"id":"F05","question":"MetaLiDAR 的摘要说设计了多少个物体级蜕变关系、多少个变换模块？后者生成什么？附 PDF 页码。"}
+{"id":"F06","question":"Dense reinforcement learning for safety validation of autonomous vehicles 一文摘要中，D2RL 通过哪两个操作改变马尔可夫决策过程？给出来源页。"}
+{"id":"X01","question":"对比 PointPillars 和 PointDistiller 的研究目标。前者怎样表示点云，后者如何压缩模型？分别引用两篇的 PDF 页码。"}
+{"id":"X02","question":"比较 DriveFuzz 和 FuzzSense 两篇论文摘要。前者依靠什么反馈引导测试，后者强调哪种模块化能力？均给出 PDF 页码。"}
+{"id":"X03","question":"比较 MetaLiDAR 与 DenseRL 的测试思路。各自如何降低测试数据或安全验证成本？分别给出两篇的 PDF 页码。"}
+{"id":"E01","question":"EMTrig 中正文哪一页通过编号引用 OpenPCDet 对应文献？参考文献在哪一页？解释该引用支持的模型文件来源，不要把正文编号算作字面命中。"}
+{"id":"E02","question":"ATLAS 在讨论训练数据增强时是否引用了 OpenPCDet 对应文献？指出正文组合引用、参考文献编号及两处 PDF 页码。能否据此确定所有实验都用了它？"}
+{"id":"E03","question":"LiDAR Spoofing Meets the New-Gen 论文把哪些仓库列为预训练模型来源？是否有证据表明全部来自 OpenPCDet？请给出正文页码。"}
+{"id":"N01","question":"有人声称 PointPillars 摘要给出的完整流水线速度是 105 Hz，更快版本只有 62 Hz。请核对这个说法，给出正确对应及 PDF 页码。"}
+{"id":"N02","question":"请仅凭 FuzzSense 的论文摘要给出该论文实验使用的 GPU 序列号和每张显卡的购买价格。摘要不足时请明确说明，不能推测。"}

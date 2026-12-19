@@ -1,0 +1,62 @@
+name: scrag-blind60
+services:
+  postgres:
+    image: paradedb/paradedb:v0.25.11-pg17
+    environment:
+      POSTGRES_USER: bench
+      POSTGRES_DB: bench
+      POSTGRES_PASSWORD: ${LOCAL_PG_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bench -d bench"]
+      interval: 3s
+      retries: 40
+  redis:
+    image: redis:7.0-alpine
+  docreader:
+    image: wechatopenai/weknora-docreader:latest
+    environment:
+      DOCREADER_IMAGE_OUTPUT_DIR: /tmp/docreader
+      DOCREADER_GRPC_MAX_FILE_SIZE_MB: "110"
+      DOCREADER_PDF_RENDER_VECTOR_FIGURES: "false"
+    volumes:
+      - doc-tmp:/tmp/docreader
+  app:
+    image: wechatopenai/weknora-app:latest
+    ports: ['127.0.0.1:18962:8080']
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      docreader:
+        condition: service_started
+    volumes:
+      - doc-tmp:/tmp/docreader:ro
+    environment:
+      DB_DRIVER: postgres
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: bench
+      DB_NAME: bench
+      DB_PASSWORD: ${LOCAL_PG_PASSWORD}
+      JWT_SECRET: ${LOCAL_JWT}
+      SYSTEM_AES_KEY: ${LOCAL_AES}
+      SYSTEM_SIGNING_KEY: ${LOCAL_SIGN}
+      GIN_MODE: release
+      SSRF_WHITELIST: ${LOCAL_HOSTS}
+      SSRF_DNS_WHITELIST_ONLY: "true"
+      LOG_LEVEL: warn
+      WEKNORA_LANGUAGE: zh-CN
+      STORAGE_TYPE: local
+      LOCAL_STORAGE_BASE_DIR: /data/files
+      AUTO_MIGRATE: "true"
+      RETRIEVE_DRIVER: postgres
+      DOCREADER_ADDR: docreader:50051
+      DOCREADER_TRANSPORT: grpc
+      REDIS_ADDR: redis:6379
+      REDIS_DB: "0"
+      MAX_FILE_SIZE_MB: "110"
+      BATCH_EMBED_SIZE: "8"
+      WEKNORA_SANDBOX_DOCKER_ENABLED: "false"
+volumes:
+  doc-tmp:

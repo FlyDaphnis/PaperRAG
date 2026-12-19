@@ -1,0 +1,69 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.20.0
+    restart: unless-stopped
+    volumes:
+      - qdrant_storage:/qdrant/storage
+
+  api:
+    build: .
+    command: ["uvicorn", "sc_rag.api:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      SC_RAG_LANGFUSE_ENABLED: ${SC_RAG_LANGFUSE_ENABLED:-false}
+      SC_RAG_LANGFUSE_CAPTURE_CONTENT: ${SC_RAG_LANGFUSE_CAPTURE_CONTENT:-false}
+      LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      SC_RAG_QDRANT_URL: http://qdrant:6333
+      SC_RAG_QDRANT_COLLECTION: ${SC_RAG_QDRANT_COLLECTION:-sc_rag_public_chunks}
+      EMBED_BASE_URL: ${EMBED_BASE_URL:-}
+      EMBED_API_KEY: ${EMBED_API_KEY:-}
+      EMBED_MODEL_NAME: ${EMBED_MODEL_NAME:-}
+      SC_RAG_RERANK_PROVIDER: ${SC_RAG_RERANK_PROVIDER:-none}
+      SC_RAG_RERANK_K: ${SC_RAG_RERANK_K:-30}
+      SC_RAG_RERANK_TIMEOUT: ${SC_RAG_RERANK_TIMEOUT:-30}
+      RERANK_MODEL_NAME: ${RERANK_MODEL_NAME:-qwen3-rerank}
+      RERANK_BASE_URL: ${RERANK_BASE_URL:-}
+      RERANK_API_KEY: ${RERANK_API_KEY:-}
+      SC_RAG_INDEX: /app/artifacts/chunks.jsonl
+      SC_RAG_DENSE_MATRIX: /app/artifacts/dense/embeddings.npy
+      SC_RAG_DENSE_METADATA: /app/artifacts/dense/metadata.json
+      SC_RAG_EMBEDDING_PROVIDER: ${SC_RAG_EMBEDDING_PROVIDER:-local}
+      SC_RAG_EMBEDDING_MODEL: ${SC_RAG_EMBEDDING_MODEL:-intfloat/multilingual-e5-small}
+      SC_RAG_LLM_BASE_URL: ${SC_RAG_LLM_BASE_URL:-}
+      SC_RAG_LLM_API_KEY: ${SC_RAG_LLM_API_KEY:-}
+      SC_RAG_LLM_MODEL: ${SC_RAG_LLM_MODEL:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL_ID: ${OPENAI_MODEL_ID:-}
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_MODEL_ID: ${DEEPSEEK_MODEL_ID:-}
+      SC_RAG_LLM_TIMEOUT: ${SC_RAG_LLM_TIMEOUT:-90}
+    volumes:
+      - ./artifacts:/app/artifacts:ro
+      - ./data:/app/data:ro
+    depends_on:
+      qdrant:
+        condition: service_started
+    ports:
+      - "${SC_RAG_API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  ui:
+    build: .
+    command: ["streamlit", "run", "ui/app.py", "--server.address", "0.0.0.0", "--server.port", "8501"]
+    environment:
+      SC_RAG_API_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${SC_RAG_UI_PORT:-8501}:8501"
+
+volumes:
+  qdrant_storage:

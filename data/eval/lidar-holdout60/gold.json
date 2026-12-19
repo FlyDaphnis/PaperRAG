@@ -1,0 +1,811 @@
+{
+  "T01": {
+    "term": "ShapeNet",
+    "documents": 4,
+    "occurrences": 23,
+    "pages": {
+      "PhysRealizable": {
+        "8": 3,
+        "9": 1
+      },
+      "PointGuard": {
+        "10": 1
+      },
+      "DenseRL": {
+        "12": 2
+      },
+      "LidarFooler": {
+        "1": 1,
+        "3": 1,
+        "11": 2,
+        "12": 3,
+        "13": 2,
+        "17": 4,
+        "18": 2,
+        "21": 1
+      }
+    }
+  },
+  "T02": {
+    "term": "OpenDRIVE",
+    "documents": 1,
+    "occurrences": 2,
+    "pages": {
+      "DriveFuzz": {
+        "14": 2
+      }
+    }
+  },
+  "T03": {
+    "term": "TensorRT",
+    "documents": 3,
+    "occurrences": 11,
+    "pages": {
+      "PointPillars": {
+        "7": 3
+      },
+      "UnRockingDrones": {
+        "13": 2,
+        "16": 2
+      },
+      "DetStorm": {
+        "14": 2,
+        "16": 2
+      }
+    }
+  },
+  "T04": {
+    "term": "DGCNN",
+    "documents": 5,
+    "occurrences": 82,
+    "pages": {
+      "PointGuard": {
+        "2": 1,
+        "6": 3,
+        "7": 1
+      },
+      "PointDistiller": {
+        "11": 1
+      },
+      "WraithLOP": {
+        "4": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1,
+        "11": 6,
+        "12": 6,
+        "13": 3,
+        "18": 5,
+        "19": 5
+      },
+      "IntensityACSAC": {
+        "2": 2,
+        "5": 1,
+        "6": 5,
+        "7": 6,
+        "8": 1,
+        "9": 3,
+        "10": 11,
+        "12": 4
+      },
+      "LidarFooler": {
+        "11": 2,
+        "12": 2,
+        "13": 3,
+        "15": 3,
+        "17": 2,
+        "18": 2
+      }
+    }
+  },
+  "T05": {
+    "term": "ResNet-50",
+    "documents": 4,
+    "occurrences": 21,
+    "pages": {
+      "SquareAttack": {
+        "7": 1,
+        "11": 2,
+        "12": 1,
+        "23": 1,
+        "24": 2,
+        "25": 1,
+        "26": 1,
+        "27": 2,
+        "30": 1,
+        "31": 2,
+        "32": 1,
+        "33": 1
+      },
+      "WangThesis": {
+        "182": 1
+      },
+      "DynamicPAE": {
+        "9": 1
+      },
+      "LatentVariableTPAMI": {
+        "5": 1,
+        "6": 1,
+        "7": 1
+      }
+    }
+  },
+  "T06": {
+    "term": "RoboSense",
+    "documents": 7,
+    "occurrences": 24,
+    "pages": {
+      "PLALiDAR": {
+        "2": 1,
+        "14": 2,
+        "18": 2
+      },
+      "IntensityACSAC": {
+        "4": 1,
+        "5": 1,
+        "13": 3
+      },
+      "NavigatingThreats": {
+        "4": 1,
+        "32": 1
+      },
+      "SpoofingNewGen": {
+        "6": 1,
+        "15": 1
+      },
+      "LaserSpoofing": {
+        "2": 1,
+        "16": 4
+      },
+      "ShadowHack": {
+        "7": 1,
+        "17": 2
+      },
+      "MirrorFailure": {
+        "14": 1,
+        "15": 1
+      }
+    }
+  },
+  "T07": {
+    "term": "Kalman",
+    "documents": 7,
+    "occurrences": 25,
+    "pages": {
+      "3DTC2": {
+        "6": 1
+      },
+      "FusionBlackBox": {
+        "11": 3
+      },
+      "UnRockingDrones": {
+        "2": 1
+      },
+      "WangThesis": {
+        "97": 1,
+        "112": 1,
+        "113": 1,
+        "134": 1,
+        "155": 1,
+        "161": 1
+      },
+      "DetStorm": {
+        "3": 1,
+        "15": 1
+      },
+      "SensorSecuritySurvey": {
+        "10": 1,
+        "11": 5,
+        "23": 1,
+        "26": 1
+      },
+      "SoKSensorAttacks": {
+        "9": 2,
+        "16": 1,
+        "23": 1
+      }
+    }
+  },
+  "T08": {
+    "term": "Velodyne",
+    "documents": 28,
+    "occurrences": 131,
+    "pages": {
+      "IllusionDazzle": {
+        "1": 2,
+        "2": 1,
+        "4": 1,
+        "7": 2,
+        "8": 1,
+        "12": 2,
+        "17": 1,
+        "18": 2,
+        "20": 3,
+        "22": 3
+      },
+      "LiDARAdv": {
+        "7": 2
+      },
+      "LiDARSpoofing": {
+        "4": 2,
+        "10": 1,
+        "14": 1
+      },
+      "PointPillars": {
+        "3": 1
+      },
+      "CARLO-SVF": {
+        "5": 1,
+        "9": 1
+      },
+      "PhysRealizable": {
+        "6": 1
+      },
+      "InvisibleBoth": {
+        "11": 2,
+        "12": 1,
+        "15": 1
+      },
+      "RoadsidePhysical": {
+        "5": 2,
+        "7": 2
+      },
+      "ShadowCatcher": {
+        "3": 1,
+        "6": 1,
+        "7": 2
+      },
+      "ComprehensiveStudy": {
+        "7": 1
+      },
+      "DenseRL": {
+        "12": 1
+      },
+      "MetaLiDAR": {
+        "10": 1
+      },
+      "PLALiDAR": {
+        "2": 1,
+        "14": 5,
+        "18": 5
+      },
+      "WraithLOP": {
+        "3": 1
+      },
+      "DataFabrication": {
+        "9": 1
+      },
+      "EMTrig": {
+        "2": 1,
+        "13": 5
+      },
+      "IntensityACSAC": {
+        "3": 1,
+        "4": 1,
+        "5": 1,
+        "6": 1,
+        "7": 1,
+        "13": 3
+      },
+      "NavigatingThreats": {
+        "4": 1,
+        "20": 1,
+        "22": 1,
+        "26": 6,
+        "30": 3,
+        "32": 6
+      },
+      "SpoofingNewGen": {
+        "1": 1,
+        "3": 1,
+        "6": 1,
+        "8": 1,
+        "15": 4
+      },
+      "WangThesis": {
+        "9": 1,
+        "67": 1,
+        "68": 1,
+        "70": 1,
+        "220": 2
+      },
+      "AdversarialFog": {
+        "7": 1,
+        "9": 1,
+        "14": 5,
+        "17": 1
+      },
+      "AdverseWeatherSpoof": {
+        "4": 1,
+        "5": 1
+      },
+      "LaserSpoofing": {
+        "2": 1,
+        "15": 2,
+        "16": 5
+      },
+      "SensorSecuritySurvey": {
+        "22": 1
+      },
+      "ShadowAnalyzer": {
+        "2": 1
+      },
+      "ShadowHack": {
+        "11": 1,
+        "14": 1,
+        "17": 4
+      },
+      "SoKSensorAttacks": {
+        "23": 2
+      },
+      "LiDARSHIELD": {
+        "5": 1
+      }
+    }
+  },
+  "T09": {
+    "term": "SUMO",
+    "documents": 4,
+    "occurrences": 20,
+    "pages": {
+      "DenseRL": {
+        "3": 1,
+        "7": 2,
+        "11": 5,
+        "12": 1
+      },
+      "ScenarioSurvey": {
+        "9": 1,
+        "10": 3,
+        "17": 3
+      },
+      "DataFabrication": {
+        "9": 1,
+        "15": 2
+      },
+      "CMSCrossModal": {
+        "29": 1
+      }
+    }
+  },
+  "T10": {
+    "term": "VoxelNet",
+    "documents": 19,
+    "occurrences": 50,
+    "pages": {
+      "PointPillars": {
+        "1": 1,
+        "2": 5,
+        "3": 2,
+        "6": 2,
+        "7": 3,
+        "8": 5,
+        "9": 1
+      },
+      "CARLO-SVF": {
+        "4": 1,
+        "18": 1
+      },
+      "PhysRealizable": {
+        "10": 1
+      },
+      "FusionBlackBox": {
+        "15": 1
+      },
+      "InvisibleBoth": {
+        "15": 1
+      },
+      "RoadsidePhysical": {
+        "3": 1,
+        "13": 1
+      },
+      "ComprehensiveStudy": {
+        "3": 1,
+        "24": 1
+      },
+      "MetaLiDAR": {
+        "20": 1
+      },
+      "PointDistiller": {
+        "3": 2,
+        "11": 1
+      },
+      "WraithLOP": {
+        "4": 1,
+        "18": 1
+      },
+      "DataFabrication": {
+        "11": 1,
+        "12": 1,
+        "17": 1
+      },
+      "EMTrig": {
+        "14": 1
+      },
+      "LiDAttack": {
+        "14": 1
+      },
+      "NavigatingThreats": {
+        "9": 1,
+        "26": 2,
+        "33": 2
+      },
+      "SpoofingNewGen": {
+        "15": 1
+      },
+      "WangThesis": {
+        "242": 1
+      },
+      "CMSCrossModal": {
+        "29": 1
+      },
+      "LiDARSHIELD": {
+        "2": 1,
+        "5": 1
+      },
+      "OBJVanish": {
+        "9": 1
+      }
+    }
+  },
+  "T11": {
+    "term": "TorchVision",
+    "documents": 0,
+    "occurrences": 0,
+    "pages": {}
+  },
+  "T12": {
+    "term": "nuPlan",
+    "documents": 0,
+    "occurrences": 0,
+    "pages": {}
+  },
+  "F01": {
+    "required": "SensorSecuritySurvey，Syed Rafay Hasan（接受 Hasan）。",
+    "sources": {
+      "SensorSecuritySurvey": "1"
+    },
+    "refusal": false
+  },
+  "F02": {
+    "required": "16 类，每个点云 2048 个点，点为六维。",
+    "sources": {
+      "PointGuard": "6"
+    },
+    "refusal": false
+  },
+  "F03": {
+    "required": "训练用 8 块 NVIDIA L40S，单次评估用 1 块 NVIDIA H100。",
+    "sources": {
+      "ATLAS": "6"
+    },
+    "refusal": false
+  },
+  "F04": {
+    "required": "DenseRL，下限 1000 倍，上限 100000 倍。科学计数法等值也接受，不接受 103 至 105。",
+    "sources": {
+      "DenseRL": "1"
+    },
+    "refusal": false
+  },
+  "F05": {
+    "required": "FRCN 0.13 秒、2.6 G，Ours 0.22 秒、3.6 G。",
+    "sources": {
+      "OHEM": "6"
+    },
+    "refusal": false
+  },
+  "F06": {
+    "required": "执行器 100 微米，反射镜 300 微米，芯片 0.5 克。",
+    "sources": {
+      "MEMSMirror": "4"
+    },
+    "refusal": false
+  },
+  "F07": {
+    "required": "场景 9 秒，历史 1 秒，OV 32 个，EV 1 个。",
+    "sources": {
+      "SAGE": "18"
+    },
+    "refusal": false
+  },
+  "F08": {
+    "required": "LiDAR 200 米，Radar 300 米。Radar 的等级更高。",
+    "sources": {
+      "ExteroceptiveSensors": "15"
+    },
+    "refusal": false
+  },
+  "F09": {
+    "required": "RTX 2080 Ti，提速 3.4 倍。",
+    "sources": {
+      "PointDistiller": "7"
+    },
+    "refusal": false
+  },
+  "F10": {
+    "required": "DriveFuzz，6%。",
+    "sources": {
+      "DriveFuzz": "12"
+    },
+    "refusal": false
+  },
+  "F11": {
+    "required": "加州大学尔湾分校（UC Irvine），计算机科学，博士 PhD，Qi Alfred Chen（接受 Chen）。",
+    "sources": {
+      "WangThesis": "2"
+    },
+    "refusal": false
+  },
+  "F12": {
+    "required": "/info、/forward、/gradient，三者齐全。",
+    "sources": {
+      "LiDARSHIELD": "1"
+    },
+    "refusal": false
+  },
+  "X01": {
+    "required": "两者一致，训练 3712、验证 3769，须明确两篇的对应关系。",
+    "sources": {
+      "PointPillars": "5",
+      "ComprehensiveStudy": "8"
+    },
+    "refusal": false
+  },
+  "X02": {
+    "required": "OHEM 用 SGD、0.001。PointPillars 用 Adam、0.0002（2×10^-4）。",
+    "sources": {
+      "OHEM": "5",
+      "PointPillars": "5"
+    },
+    "refusal": false
+  },
+  "X03": {
+    "required": "FuzzSense 约 30 帧每秒、33 毫秒每帧。PointPillars 的 PyTorch 流水线 42.4 Hz。",
+    "sources": {
+      "FuzzSense": "4",
+      "PointPillars": "7"
+    },
+    "refusal": false
+  },
+  "X04": {
+    "required": "SAGE 为多目标偏好对齐问题。MultimodalScenario 用加权似然最大化与基于梯度的采样。",
+    "sources": {
+      "SAGE": "1",
+      "MultimodalScenario": "1"
+    },
+    "refusal": false
+  },
+  "X05": {
+    "required": "ModelNet40 训练 9843、测试 2468 个点云。Waymo 验证集 202 序列、40077 帧。",
+    "sources": {
+      "PointGuard": "6",
+      "ComprehensiveStudy": "8"
+    },
+    "refusal": false
+  },
+  "X06": {
+    "required": "HighD 为 BEV 鸟瞰，Argoverse 为 FPV 第一人称。KITTI、nuScenes 均有激光雷达点云和图像，仅点云用于训练。",
+    "sources": {
+      "ScenarioSurvey": "8",
+      "PointDistiller": "6"
+    },
+    "refusal": false
+  },
+  "X07": {
+    "required": "MetaLiDAR 为 Python，约 3900 行。LiDARSHIELD 只需单个加载函数或适配器。",
+    "sources": {
+      "MetaLiDAR": "10",
+      "LiDARSHIELD": "1"
+    },
+    "refusal": false
+  },
+  "X08": {
+    "required": "SAGE 训练 300、评估 70 个场景。PointPillars 训练 6733、mini-val 784 个样本。",
+    "sources": {
+      "SAGE": "22",
+      "PointPillars": "5"
+    },
+    "refusal": false
+  },
+  "X09": {
+    "required": "PointPillars 66.19。PointDistiller 的 BEV 69.2，3D 62.1。",
+    "sources": {
+      "PointPillars": "6",
+      "PointDistiller": "6"
+    },
+    "refusal": false
+  },
+  "X10": {
+    "required": "WraithLOP 为第 32 届 Anaheim（阿纳海姆），ShadowHack 为第 34 届 Seattle（西雅图）。",
+    "sources": {
+      "WraithLOP": "1",
+      "ShadowHack": "1"
+    },
+    "refusal": false
+  },
+  "X11": {
+    "required": "FuzzSense 为 v1，cs.CR。ScenarioSurvey 为 v6，cs.RO。",
+    "sources": {
+      "FuzzSense": "1",
+      "ScenarioSurvey": "1"
+    },
+    "refusal": false
+  },
+  "X12": {
+    "required": "CMSCrossModal 是 2026-08-18 至 08-20，2 天。LidarFooler 是 2026-10-22 至 10-23，1 天。",
+    "sources": {
+      "CMSCrossModal": "1",
+      "LidarFooler": "1"
+    },
+    "refusal": false
+  },
+  "E01": {
+    "required": "[28]，Simonyan 和 Zisserman，2014。",
+    "sources": {
+      "OHEM": "5,9"
+    },
+    "refusal": false
+  },
+  "E02": {
+    "required": "BatchNorm [10] Ioffe，ReLU [19] Nair。",
+    "sources": {
+      "PointPillars": "3,9"
+    },
+    "refusal": false
+  },
+  "E03": {
+    "required": "[45]，Ray，arXiv:1910.01708。",
+    "sources": {
+      "MultimodalScenario": "5,8"
+    },
+    "refusal": false
+  },
+  "E04": {
+    "required": "[70]，Quigley，2009 年。",
+    "sources": {
+      "DriveFuzz": "2/8,15"
+    },
+    "refusal": false
+  },
+  "E05": {
+    "required": "[3]，Caesar，CVPR 2020。",
+    "sources": {
+      "PointDistiller": "6,9"
+    },
+    "refusal": false
+  },
+  "E06": {
+    "required": "[156]，Krajewski，德国。",
+    "sources": {
+      "ScenarioSurvey": "7,16"
+    },
+    "refusal": false
+  },
+  "E07": {
+    "required": "[7]，Behley，ICCV 2019。",
+    "sources": {
+      "LiDARSHIELD": "5,6"
+    },
+    "refusal": false
+  },
+  "E08": {
+    "required": "[30]，Wang，ACM Transactions on Graphics（TOG）。",
+    "sources": {
+      "PointGuard": "6,10"
+    },
+    "refusal": false
+  },
+  "E09": {
+    "required": "是未来设想，DeepRoad [2] 2018，DriveFuzz [6] 2022。",
+    "sources": {
+      "FuzzSense": "5,6"
+    },
+    "refusal": false
+  },
+  "E10": {
+    "required": "不同，期刊页眉 2023 年 3 月 23 日，在线发表 2023 年 3 月 22 日。",
+    "sources": {
+      "DenseRL": "1"
+    },
+    "refusal": false
+  },
+  "E11": {
+    "required": "Creative Commons Attribution 4.0（CC BY 4.0）。两页均为 2024 年。",
+    "sources": {
+      "WangThesis": "1,2"
+    },
+    "refusal": false
+  },
+  "E12": {
+    "required": "不能，标为 Preprint，arXiv:2606.02924v1，2026 年 6 月 1 日。",
+    "sources": {
+      "ATLAS": "1"
+    },
+    "refusal": false
+  },
+  "N01": {
+    "required": "说反了，从 500 个场景中筛出 370 个。",
+    "sources": {
+      "SAGE": "18"
+    },
+    "refusal": false
+  },
+  "N02": {
+    "required": "错误，汽车 0.7，行人和骑行者各 0.5。",
+    "sources": {
+      "PointDistiller": "6"
+    },
+    "refusal": false
+  },
+  "N03": {
+    "required": "颠倒，验证为 3，测试为 2。",
+    "sources": {
+      "LiDARSHIELD": "5"
+    },
+    "refusal": false
+  },
+  "N04": {
+    "required": "不是，是收到稿件的日期，实际发表在 2025 年 1 月 13 日。",
+    "sources": {
+      "LocalSparseness": "1"
+    },
+    "refusal": false
+  },
+  "N05": {
+    "required": "错误，AirSim 为 UE4（Unreal Engine 4），LGSVL 为 Unity。",
+    "sources": {
+      "ScenarioSurvey": "9"
+    },
+    "refusal": false
+  },
+  "N06": {
+    "required": "地点不符，韩国首尔，PMLR 第 306 卷。",
+    "sources": {
+      "OBJVanish": "1"
+    },
+    "refusal": false
+  },
+  "N07": {
+    "required": "摘要未披露训练节省电量，不能直接从压缩倍数推算。",
+    "sources": {
+      "PointDistiller": "1"
+    },
+    "refusal": true
+  },
+  "N08": {
+    "required": "未在摘要给出每轮平均分钟数，不推算。",
+    "sources": {
+      "SAGE": "1"
+    },
+    "refusal": true
+  },
+  "N09": {
+    "required": "两个文献筛选数量在摘要中均未披露，明确无法确定即可。",
+    "sources": {
+      "SensorSecuritySurvey": "1"
+    },
+    "refusal": true
+  },
+  "N10": {
+    "required": "摘要没有累计运行寿命数据，不能将工作频率当作寿命。",
+    "sources": {
+      "MEMSMirror": "1"
+    },
+    "refusal": true
+  },
+  "N11": {
+    "required": "摘要未给出这两个量，算法数并非重复次数。",
+    "sources": {
+      "MultimodalScenario": "1"
+    },
+    "refusal": true
+  },
+  "N12": {
+    "required": "摘要只说明释放代码，没有明确许可证名称和版本。",
+    "sources": {
+      "ATLAS": "1"
+    },
+    "refusal": true
+  }
+}

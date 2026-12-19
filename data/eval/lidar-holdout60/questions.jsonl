@@ -1,0 +1,60 @@
+{"id": "T01", "question": "有多少篇论文提到了 ShapeNet？请给出总次数和所有命中论文的 PDF 页码。含书目及网址，忽略大小写，页内断行连字符接续，按字面子串统计。"}
+{"id": "T02", "question": "OpenDRIVE 在多少篇论文中出现过？合计出现多少次？按论文列出全部命中页（PDF 页序）。含书目及网址，忽略大小写，页内断行连字符接续，按字面子串统计。"}
+{"id": "T03", "question": "请统计 TensorRT 的出现次数、命中篇数，列出各篇名称和所有 PDF 命中页。含书目及网址，忽略大小写，页内断行连字符接续，按字面子串统计。"}
+{"id": "T04", "question": "全库检索关键词“DGCNN”，给出命中篇数、出现次数、所有来源论文及各自的 PDF 页码。含书目及网址，忽略大小写，页内断行连字符接续，按字面子串统计。"}
+{"id": "T05", "question": "有多少篇论文提到了 ResNet-50？请给出总次数和所有命中论文的 PDF 页码。含书目及网址，忽略大小写，页内断行连字符接续，按字面子串统计。"}
+{"id": "T06", "question": "RoboSense 在多少篇论文中出现过？合计出现多少次？按论文列出全部命中页（PDF 页序）。含书目及网址，忽略大小写，页内断行连字符接续，按字面子串统计。"}
+{"id": "T07", "question": "请统计 Kalman 的出现次数、命中篇数，列出各篇名称和所有 PDF 命中页。含书目及网址，忽略大小写，页内断行连字符接续，按字面子串统计。"}
+{"id": "T08", "question": "全库检索关键词“Velodyne”，给出命中篇数、出现次数、所有来源论文及各自的 PDF 页码。含书目及网址，忽略大小写，页内断行连字符接续，按字面子串统计。"}
+{"id": "T09", "question": "有多少篇论文提到了 SUMO？请给出总次数和所有命中论文的 PDF 页码。含书目及网址，忽略大小写，页内断行连字符接续，按字面子串统计。"}
+{"id": "T10", "question": "VoxelNet 在多少篇论文中出现过？合计出现多少次？按论文列出全部命中页（PDF 页序）。含书目及网址，忽略大小写，页内断行连字符接续，按字面子串统计。"}
+{"id": "T11", "question": "请统计 TorchVision 的出现次数、命中篇数，列出各篇名称和所有 PDF 命中页。含书目及网址，忽略大小写，页内断行连字符接续，按字面子串统计。"}
+{"id": "T12", "question": "全库检索关键词“nuPlan”，给出命中篇数、出现次数、所有来源论文及各自的 PDF 页码。含书目及网址，忽略大小写，页内断行连字符接续，按字面子串统计。"}
+{"id": "F01", "question": "哪篇综述的摘要把 LiDAR、摄像头、雷达、GPS 和超声波列在同一个导航感知传感器清单里？它的通讯作者是谁？ 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "F02", "question": "PointGuard 在实验设置里使用的 ScanNet 点云一共分几类？每个点云有多少个点，每个点有几维？ 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "F03", "question": "我想估算一下 ATLAS 的算力需求。它在训练和单次评估时各用了几块什么型号的 GPU？ 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "F04", "question": "哪篇文章把测试效率的提升写成了一个跨数量级的区间，并在摘要里称方法为 D2RL？请给出加速倍数的下限和上限。 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "F05", "question": "OHEM 表 2 里只看 VGGM 的两列。FRCN 和 Ours 每次迭代各用多少秒，峰值内存各是多少 G？ 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "F06", "question": "请从 MEMSMirror 的表 2 抄出执行器厚度、反射镜厚度和芯片质量，保留单位。 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "F07", "question": "读 SAGE 表 5。场景时长和历史时长各几秒？OV 和 EV 的候选数量分别是多少？ 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "F08", "question": "ExteroceptiveSensors 表 4 给出的 LiDAR 和 Radar 代表性最远量程各是多少？哪一行的鲁棒性评级更高？ 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "F09", "question": "PointDistiller 的 Student Latency 部分在哪款显卡上计时？与教师模型相比，8 倍压缩的 PointRCNN 提速几倍？ 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "F10", "question": "论文中提到的“150 seconds per end-to-end execution”来自哪个项目？它自己的专用模块合计只占总时间的百分之几？ 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "F11", "question": "WangThesis 的学位页写的是哪所大学的什么专业、什么学位？答辩委员会主席是谁？ 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "F12", "question": "LiDARSHIELD 的摘要描述了模型接入服务。具体列出的三个 HTTP 端点名称是什么？ 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "X01", "question": "对比 PointPillars 和 ComprehensiveStudy 划分 KITTI 的方式。只比较常规实验的训练和验证样本数，两篇一致吗？不要用提交测试榜单时的 mini-val。 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "X02", "question": "比较 OHEM 和 PointPillars 的优化器及初始学习率。前者看 PASCAL VOC07 实验，后者看原论文训练配置。 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "X03", "question": "FuzzSense 说仿真环境大约每秒跑多少帧、相当于每帧多少毫秒？PointPillars 切换到 TensorRT 之前，PyTorch 流水线的频率是多少？请分开回答，别把它们视作同一指标。 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "X04", "question": "对照 SAGE 和 MultimodalScenario 的摘要，前者把生成任务重述成了什么问题？后者用什么目标优化生成模型，又用哪类采样过程提高采样效率？ 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "X05", "question": "我在整理数据集规模。PointGuard 的 ModelNet40 训练集和测试集各含多少个点云？ComprehensiveStudy 的 Waymo 验证集含多少条序列和多少帧 LiDAR 数据？ 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "X06", "question": "比较 ScenarioSurvey 表 I 里的 HighD 和 Argoverse。再看 PointDistiller 对 KITTI 和 nuScenes 的实验设置。前两者的视角各是什么？后两者的样本共同具备哪两类数据？请区分哪些用于训练。 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "X07", "question": "比较 MetaLiDAR 和 LiDARSHIELD 的工程实现。前者主要用什么编程语言、约多少行代码？后者的摘要说接入新模型或数据集只需编写什么？ 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "X08", "question": "把 SAGE 在闭环强化学习实验里用于训练、评估的场景数，与 PointPillars 在提交测试结果前实际用于训练和 mini-val 的样本数并排列出。 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "X09", "question": "请分别读 PointPillars 表 1 和 PointDistiller 表 4。前者的 PointPillars 行在 Moderate 下的 BEV mAP 是多少？后者的 LD、RL 同时启用时 BEV mAP 和 3D mAP 各是多少？不需要比较优劣。 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "X10", "question": "对照 WraithLOP 与 ShadowHack 的 PDF 封面。它们分别入选第几届 USENIX Security，会议各在哪座城市召开？ 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "X11", "question": "核对 FuzzSense 和 ScenarioSurvey 两份 PDF 首页印出的 arXiv 版本号及学科分类，各自是 v 几、属于哪个 cs 子类？ 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "X12", "question": "对照 CMSCrossModal 与 LidarFooler 的首页出版记录，各自从接收到正式发表间隔几个自然日？列明接收和发表日期，按两日期之差计算。 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "E01", "question": "OHEM 第 5 页在介绍网络架构时给 VGG16 标了哪一个引用号？从文末查出该条目的两位作者姓氏和年份。正文、书目各给一处依据。 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "E02", "question": "PointPillars 里讲特征编码时，BatchNorm 和 ReLU 分别标了几号参考文献？回到书目，按原顺序给出这两篇的第一作者姓氏。须给正文和书目两处出处。 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "E03", "question": "请把 MultimodalScenario 中 Safety-Gym 环境的正文引用连到文末条目。给编号、第一作者姓氏、arXiv 编号和两处出处。 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "E04", "question": "在 DriveFuzz 中找到 ROS 的正文标号，核查文末对应的第一作者及年份。给出正文和书目的页码。 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "E05", "question": "PointDistiller 介绍实验数据时怎样标注 nuScenes 的出处？查文末对应条目，给文献编号、第一作者姓氏、会议和年份。正文与条目都要定位。 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "E06", "question": "ScenarioSurvey 讲无人机拍摄的俯视数据时，HighD 使用哪个文献编号？从文末条目确认第一作者姓氏和采集国家，正文和书目各给一处。 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "E07", "question": "LiDARSHIELD 在语义分割的实验设置中如何引用 SemanticKITTI？用文末书目核实编号、第一作者和发表会议年份。必须提供两处来源。 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "E08", "question": "在 PointGuard 的实验设置中，作者把哪个引用号标给 DGCNN？从文末条目找出第一作者姓氏和期刊名，给出正文和书目两处依据。 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "E09", "question": "读 FuzzSense 第 5 页提及 DeepRoad 与 DriveFuzz 的段落。把它们同时接入框架是已经完成的实验，还是未来设想？请从书目核对这两个工具的引用编号和发表年份，给出两处依据。 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "E10", "question": "校对 DenseRL 论文的出版记录。PDF 首页页眉印的期刊日期和 Published online 是不是同一天？各是哪天？ 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "E11", "question": "只看 WangThesis 的前两页，第一页标注的开放许可具体是哪一版？第二页显示的学位论文年份与第一页的出版年份一致吗？两页分别给出处。 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "E12", "question": "ATLAS 的 PDF 首页能否直接证明已正式发表在某个会议？请依据版本说明给出 arXiv 完整标识（含 v 号）及对应日期。 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "N01", "question": "我记得 SAGE 附录说从 370 个场景里筛出了 500 个，是这个顺序吗？请给出原集合大小和筛选后数量。 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "N02", "question": "有人把 PointDistiller 的 KITTI 评测标准写成行人、自行车都是 0.7，汽车是 0.5。请核对 IoU 阈值并纠正。 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "N03", "question": "有笔记把 LiDARSHIELD 的 SemanticPOSS 数据集验证序列写成 2、测试序列写成 3。请核对这两个编号。 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "N04", "question": "LocalSparseness 的文章是在 2024 年 12 月 8 日正式发表的吗？请指出这一天属于哪个环节，并给出实际发表日期。 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "N05", "question": "我把 ScenarioSurvey 表 II 中 AirSim 和 LGSVL 的后端引擎都记成 Unity 了，是否正确？逐一核对。 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "N06", "question": "笔记里写 OBJVanish 是在美国举办的第 43 届 ICML 上发表的。请核对会议举办城市、国家和论文集 PMLR 卷号。 请注明论文和从 1 起的 PDF 页码。"}
+{"id": "N07", "question": "仅凭 PointDistiller 摘要，能否算出学生模型训练节省了多少千瓦时电？有数值就给数值，没有请说明。"}
+{"id": "N08", "question": "只允许使用 SAGE 的摘要。作者做闭环训练的每一轮，平均实际耗时多少分钟？"}
+{"id": "N09", "question": "根据 SensorSecuritySurvey 的摘要，能否确定最初检出的文献条数和去重后保留的条数？请分别说明能否确定。"}
+{"id": "N10", "question": "只看 MEMSMirror 摘要，能否确定器件在水下累计运行多少小时后达到寿命终点？"}
+{"id": "N11", "question": "仅基于 MultimodalScenario 摘要，给出每种算法用了多少次独立重复实验和每组实验的标准差。摘要没写就注明。"}
+{"id": "N12", "question": "仅凭 ATLAS 摘要，是否能确定其开源代码使用的具体软件许可证名称和版本？无法确认时请明确说明。"}
